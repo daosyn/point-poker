@@ -1,6 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-    modules: [
-        ['@nuxtjs/google-fonts', { families: {Rowdies: [300]} }],
-    ]
-})
+  modules: [["@nuxtjs/google-fonts", { families: { Rowdies: [300] } }]],
+  vite: {
+    optimizeDeps: {
+      include: ["axe-core"],
+    },
+  },
+});
