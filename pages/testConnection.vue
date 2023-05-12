@@ -49,11 +49,13 @@ export default {
     },
     disconnect() {
       this.socket.disconnect();
+      this.socket = null;
       this.votes = [];
     },
     send(estimate) {
       if (!this.socket) {
         alert('please connect!');
+        return;
       }
       console.log(`sending ${estimate}`);
       this.socket.emit('vote', estimate);

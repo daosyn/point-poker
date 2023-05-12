@@ -21,7 +21,8 @@ io.on("connection", (socket) => {
     console.log(`current votes: ${votes}`);
   });
   socket.on("disconnect", () => {
-    votes = [];
+    // votes = [];
+    io.emit("votes", votes);
   });
 });
 
