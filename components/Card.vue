@@ -2,8 +2,10 @@
 const props = defineProps({
     pointNumber: String
 })
+const emit = defineEmits(['pickedCard'])
+
 const pickCard = () => {
-    console.log(`you picked ${props.pointNumber}`)
+    emit('pickedCard', props.pointNumber)
 }
 </script>
 <template>

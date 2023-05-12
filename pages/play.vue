@@ -1,17 +1,20 @@
 <script setup>
 import { ref } from 'vue'
 const pointNumbers = ref(['0', '1', '2', '3', '5', '8', '13', '21'])
+const selectedCard = ref('nothing yet!')
 </script>
 <template>
     <div class="container">
         <div class="row">
-            <h1>Pick a card!</h1>
+            <section id="cardTable">
+                <h1>You picked {{ selectedCard }}!</h1>
+            </section>
         </div>
         <div class="row">
             <!-- NCB: note: this section is responsive but in an annoying way -->
 
             <section id="myCards">
-                <Card v-for="pointNumber in pointNumbers" :key="pointNumber" :pointNumber="pointNumber" />
+                <Card @pickedCard="(cardNo) => selectedCard = cardNo" v-for="pointNumber in pointNumbers" :key="pointNumber" :pointNumber="pointNumber" />
             </section>
         </div>
 
@@ -19,7 +22,7 @@ const pointNumbers = ref(['0', '1', '2', '3', '5', '8', '13', '21'])
 </template>
 <style>
 h1 {
-    font-family: 'Rowdies';
+    font-family: 'Montserrat';
 }
 
 .container {
