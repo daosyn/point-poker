@@ -7,4 +7,7 @@ export default defineNuxtConfig({
       include: ["axe-core"],
     },
   },
+  css: [
+    "~/node_modules/bootstrap/dist/css/bootstrap.min.css"
+  ]
 });
