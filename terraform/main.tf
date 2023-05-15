@@ -83,7 +83,8 @@ module "eks" {
 }
     
 
-# https://aws.amazon.com/blogs/containers/amazon-ebs-csi-driver-is-now-generally-available-in-amazon-eks-add-ons/ 
+# https://aws.amazon.com/blogs/containers/amazon-ebs-csi-driver-is-now-generally-available-in-amazon-eks-add-ons/
+# This next section builds the block storage for EKS to store data persistently across pods
 data "aws_iam_policy" "ebs_csi_policy" {
   arn = "arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy"
 }
@@ -131,9 +132,6 @@ resource "null_resource" "update_cluster_name" {
     command = "aws eks --region ${var.region} update-kubeconfig --name ${module.eks.cluster_name}"
   }
 }
-
-// aws ecr get-login-password --region region | docker login --username AWS --password-stdin aws_account_id.dkr.ecr.region.amazonaws.com
-// 979348713075.dkr.ecr.us-east-2.amazonaws.com/planning-poker-be
 
 resource "kubernetes_deployment" "planning-poker" {
   metadata {
