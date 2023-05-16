@@ -1,19 +1,29 @@
 <script setup>
-import { ref } from 'vue'
 
-const pointNumbers = ref(['1', '2', '3', '5', '8', '13'])
 const selectedCard = ref('nothing yet!')
+const pointNumbers = ref(['1', '2', '3', '5', '8', '13'])
+
+// failed (so far) attempt at not having the point numbers display immediately upon render
+const mounted = ref(false)
+onMounted(() => setTimeout(() => mounted.value = true, 2000))
+const shuffleCards = computed(() => {
+    return pointNumbers.value
+})
+
 // placeholder for users & their selections
 const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '2', name: 'Brandon Dao', card: '5' }, { sessionId: '3', name: 'Jordan Hare', card: '8' }])
+
 </script>
+
 <template>
+
     <div class="container">
         <div class="row">
             <section id="cardTable">
                 <h1>You picked {{ selectedCard }}!</h1>
                 <v-table hover="true" class="rounded-xl">
                     <thead>
-                        <tr>
+                        <tr class="font-weight-bold">
                             <th class="text-left">
                                 Name
                             </th>
@@ -32,20 +42,21 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
             </section>
         </div>
         <div class="row">
-            <!-- NCB: note: this section is responsive but in an annoying way -->
-            
-            <section id="myCards">
-              <TransitionGroup appear name="cardShuffle" appear-class="cardShuffle-enter-from" appear-active-class="cardShuffle-enter-to">
-                <Card @pickedCard="(cardNo) => selectedCard = cardNo" v-for="pointNumber in pointNumbers" :key="pointNumber"
-                    :pointNumber="pointNumber" />
-                </TransitionGroup>
-            </section>
-       
+            <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
+            <TransitionGroup tag="Card" name="cardShuffle" appear>
+                <section id="myCards">
+                    <Card @pickedCard="(cardNo) => selectedCard = cardNo" v-for="pointNumber in shuffleCards"
+                        :key="pointNumber" :pointNumber="pointNumber" />
+                </section>
+            </TransitionGroup>
         </div>
 
     </div>
+
 </template>
-<style>
+
+<style scoped>
+
 h1 {
     font-family: 'Montserrat';
 }
@@ -61,20 +72,35 @@ thead {
     font-size: 1.25em;
 }
 
-th {
-    font-weight: 600;
+/* NCB: below seems to be getting duplicated in the compiled css - should probably be refactored */
+th.text-left:deep {
+    font-weight: 600 !important;
+}
+
+/* NCB: also getting deprecated message about the above use of deep, so attempted to refactor, but haven't been able to get the suggested fix to work yet (below) */
+/* th:deep(.text-left) {
+    font-weight: 600 !important;
+} */
+
+/* NCB: man I really just want the headers to be extra bold, is that too much to ask ?! */
+
+
+tbody tr {
+    font-family: 'Montserrat';
 }
 
 tbody {
-    font-family: 'Montserrat';
+    border: 0 1 grey !important;
 }
 
 .cardShuffle-enter-from {
     opacity: 0;
 }
+
 .cardShuffle-enter-to {
     opacity: 1;
 }
+
 #myCards {
     margin-top: 25%;
     display: flex;
@@ -85,4 +111,5 @@ tbody {
         flex-wrap: wrap;
     }
 }
+
 </style>
