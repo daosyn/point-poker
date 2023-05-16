@@ -1,29 +1,34 @@
 <script setup>
+
 const props = defineProps({
     pointNumber: String
 })
-const emit = defineEmits(['pickedCard'])
 
+// emit to tell play.vue what card the user picks. 
+const emit = defineEmits(['pickedCard'])
+// NCB: think we can call Brandon's composable here
 const pickCard = () => {
     emit('pickedCard', props.pointNumber)
 }
+
 </script>
+
 <template>
-    <Transition appear >
+
         <button @click="pickCard" class="pokerCard">{{ props.pointNumber }} </button>
-    </Transition>
+
 </template>
+
 <style>
-.v-enter-active,
-.v-leave-active {
+
+.v-enter-active {
   transition: opacity 2s ease, transform 1s ease-in-out;
-  transform: translateY(0px);
+  transform: translateX(-100px);
 }
 
-.v-enter-from,
-.v-leave-to {
-  opacity: 0;
-  transform: translateY(100px);
+.v-enter-from {
+  /* opacity: 0; */
+  transform: translateX(0px);
 }
 .pokerCard {
     font-family: 'Rowdies';
@@ -38,9 +43,6 @@ const pickCard = () => {
     text-align: center;
     display: flex;
     justify-content: center;
-
-    /* NCB: should probably add media queries here to shrink the cards */
-    /* or should...like...use bootstrap cards since they have built in responsiveness probably */
 }
 .pokerCard:hover {
     transform: translateY(-2.1rem);
