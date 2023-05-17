@@ -4,25 +4,28 @@ const props = defineProps({
     pointNumber: String
 })
 
-const cardChosen = ref(false)
+const chooseACard = ref(true)
+const flipCards = () => {
+    chooseACard.value = !chooseACard.value
+}
+
 // emit to tell play.vue what card the user picks. 
 const emit = defineEmits(['pickedCard'])
 // NCB: think we can call Brandon's composable here
 const pickCard = () => {
     emit('pickedCard', props.pointNumber)
+    flipCards()
 }
 
-const flipCard = () => {
-    cardChosen.value = !cardChosen.value
-}
+
 
 // if no number picked, show back of card
 
 </script>
 
 <template>
-        <button @click="pickCard" class="pokerCard">{{ props.pointNumber }} </button>
-        <!-- <button @click="pickCard" class="pokerCard faceDownCard">S</button> -->
+        <button v-if="chooseACard" @click="pickCard" class="pokerCard">{{ props.pointNumber }} </button>
+        <button v-else @click="pickCard" class="pokerCard faceDownCard">S</button>
 
 </template>
 
