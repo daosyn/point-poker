@@ -54,7 +54,7 @@ const mounted = ref(false)
 onMounted(() => setTimeout(() => mounted.value = true, 2000))
 
 // NCB: placeholder for users & their selections
-const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '2', name: 'Brandon Dao', card: '5' }, { sessionId: '3', name: 'Jordan Hare', card: '8' }])
+const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '2', name: 'Brandon Dao', card: '5' }, { sessionId: '3', name: 'Jordan Hare', card: '8' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }])
 
 </script>
 
@@ -73,7 +73,7 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
             </div>
             <div class="row">
                 <section id="cardTable">
-                    <v-table hover="true" class="rounded-xl">
+                    <v-table hover="true" class="rounded-xl" height="200px" fixedHeader="true">
                         <thead>
                             <tr class="font-weight-bold">
                                 <th class="text-left">
@@ -141,7 +141,6 @@ th.text-left:deep {
 } */
 
 /* NCB: man I really just want the headers to be extra bold, is that too much to ask ?! */
-
 
 tbody tr {
     font-family: 'Montserrat';
