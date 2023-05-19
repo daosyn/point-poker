@@ -59,7 +59,7 @@ const flipCard = () => {
     background-position: center;
 }
 .faceDownCard {
-    background-image: url("../assets/multiColorPath.svg");
+    background-image: url("../assets/images/multiColorPath.svg");
     background-position: center;
     background-color: #0c62fb;
     min-width: 30%;
