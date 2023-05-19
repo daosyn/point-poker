@@ -88,17 +88,9 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
             <TransitionGroup tag="Card" name="cardShuffle" appear>
                 <section id="myCards">
                     <Card @pickedCard="(cardNo) => selectedCard = cardNo" @cardSide="(side) => {
-                        console.log('here is side:')
-                        console.log(side.value)
                         cardsUp = side.value
-                        //cardSelected()
                     }" v-for="card in cardsWithSelected" :key="card.cardNumber" :pointNumber="card.cardNumber"
                         :cardSideUp="card.cardSideUp" />
-                    <!-- /> -->
-                    <!-- <Card @pickedCard="(cardNo) => selectedCard = cardNo" @cardSide="(side) => cardSideUp = side" v-for="card in shuffleCards"
-                                :key="card.cardNumber" :pointNumber="card.cardNumber"
-                                :cardSide="card.cardSideUp"
-                                 /> -->
                 </section>
             </TransitionGroup>
         </div>
