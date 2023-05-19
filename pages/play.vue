@@ -42,7 +42,7 @@ const cardsWithSelected = computed(() => {
                 }
             }
         }
-    } 
+    }
     // create a new array so that Vue recognizes the change. It's not enough to just adjust the value
     // NCB: see if there's a more efficient way of doing this? maybe with .match or something?
     let shuffledCards = cards.value
@@ -60,47 +60,63 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
 
 <template>
     <div class="container">
-        <div class="row">
-            <section id="cardTable">
-                <h1>You picked {{ selectedCard }}!</h1>
-                <v-table hover="true" class="rounded-xl">
-                    <thead>
-                        <tr class="font-weight-bold">
-                            <th class="text-left">
-                                Name
-                            </th>
-                            <th class="text-left">
-                                Point Estimate
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="person in players" :key="person.sessionId">
-                            <td>{{ person.name }}</td>
-                            <td>{{ person.card }}</td>
-                        </tr>
-                    </tbody>
-                </v-table>
-            </section>
-        </div>
-        <div class="row">
-            <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
-            <TransitionGroup tag="Card" name="cardShuffle" appear>
-                <section id="myCards">
-                    <Card @pickedCard="(cardNo) => selectedCard = cardNo" @cardSide="(side) => {
-                        cardsUp = side.value
-                    }" v-for="card in cardsWithSelected" :key="card.cardNumber" :pointNumber="card.cardNumber"
-                        :cardSideUp="card.cardSideUp" />
+        <v-layout>
+            <v-app-bar color="#0c62fb" :elevation="0">
+                <v-app-bar-title class="text-white">Point Planning Poker</v-app-bar-title>
+            </v-app-bar>
+       
+        <v-main>
+            <div class="row" id="pageTop">
+                <div class="col-12">
+                    <h1>You picked {{ selectedCard }}!</h1>
+                </div>
+            </div>
+            <div class="row">
+                <section id="cardTable">
+                    <v-table hover="true" class="rounded-xl">
+                        <thead>
+                            <tr class="font-weight-bold">
+                                <th class="text-left">
+                                    Name
+                                </th>
+                                <th class="text-left">
+                                    Point Estimate
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="person in players" :key="person.sessionId">
+                                <td>{{ person.name }}</td>
+                                <td>{{ person.card }}</td>
+                            </tr>
+                        </tbody>
+                    </v-table>
                 </section>
-            </TransitionGroup>
-        </div>
-
+            </div>
+            <div class="row">
+                <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
+                <TransitionGroup tag="Card" name="cardShuffle" appear>
+                    <section id="myCards">
+                        <Card @pickedCard="(cardNo) => selectedCard = cardNo" @cardSide="(side) => {
+                            cardsUp = side.value
+                        }" v-for="card in cardsWithSelected" :key="card.cardNumber" :pointNumber="card.cardNumber"
+                            :cardSideUp="card.cardSideUp" />
+                    </section>
+                </TransitionGroup>
+            </div>
+        </v-main>
+    </v-layout>
     </div>
 </template>
 
 <style scoped>
 h1 {
     font-family: 'Montserrat';
+    width: 100%;
+}
+
+#pageTop {
+    margin-top: 5%;
 }
 
 .container {
@@ -142,6 +158,8 @@ tbody {
 .cardShuffle-enter-to {
     opacity: 1;
 }
+
+
 
 #myCards {
     margin-top: 25%;
