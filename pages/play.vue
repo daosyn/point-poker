@@ -116,7 +116,7 @@ h1 {
 }
 
 #pageTop {
-    margin-top: 5%;
+    margin-top: 3%;
 }
 
 .container {
