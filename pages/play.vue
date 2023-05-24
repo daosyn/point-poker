@@ -163,6 +163,7 @@ tbody {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    margin-bottom: 15%;
 
     @media screen and (max-width: 780px) {
         flex-wrap: wrap;
