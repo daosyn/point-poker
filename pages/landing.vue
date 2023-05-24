@@ -1,9 +1,9 @@
 <template>
   <!-- Header and Logo -->
-  <div class="header">
+  <!-- <div class="header">
     <img class="logo" :src="slalom_Logo" />
     <div class="title">Internal Planning Poker</div>
-  </div>
+  </div> -->
   <!-- Explaination and intro -->
   <p class="summary">
     Planning poker is a system that aids businesses in collaboratively estimating story points.
@@ -35,9 +35,9 @@
     </div>
   </div>
   <!-- Creating the footer image -->
-  <div class="footer">
+  <!-- <div class="footer">
     <img :src="slalom_Color_Bar" height="40" width="100%" />
-  </div>
+  </div> -->
 </template>
 
 <script>

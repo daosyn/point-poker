@@ -53,18 +53,14 @@ const pickCard = () => {
     min-width: 30%;
     color: #0c62fb;
     margin: 1%;
-    border: thick double #002faf;  
+    border: 10px solid transparent; 
+    border-image: url("../assets/images/Slalom_Color_Bar.png") 20 stretch;
     border-radius: 20px;
     text-align: center;
     display: flex;
     justify-content: center;
-}
+    mask-image: linear-gradient(#fff 0 0);
 
-.pokerCard::before {
-    background-image: url("../assets/multiColorPath.svg");
-    opacity: .25;
-    background-size: cover;
-    background-position: center;
 }
 
 .faceDownCard {

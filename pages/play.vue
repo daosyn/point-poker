@@ -59,13 +59,10 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
 </script>
 
 <template>
-    <div class="container">
-        <v-layout>
-            <v-app-bar color="#0c62fb" :elevation="0">
-                <v-app-bar-title class="text-white">Point Planning Poker</v-app-bar-title>
-            </v-app-bar>
+    <div >
+        
+        <div class="pokerTable">
        
-        <v-main>
             <div class="row" id="pageTop">
                 <div class="col-12">
                     <h1>You picked {{ selectedCard }}!</h1>
@@ -73,7 +70,7 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
             </div>
             <div class="row">
                 <section id="cardTable">
-                    <v-table hover="true" class="rounded-xl" height="200px" fixedHeader="true">
+                    <v-table hover="true" class="rounded-xl" height="200px" :fixedHeader="true">
                         <thead>
                             <tr class="font-weight-bold">
                                 <th class="text-left">
@@ -104,8 +101,9 @@ const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { session
                     </section>
                 </TransitionGroup>
             </div>
-        </v-main>
-    </v-layout>
+        
+    </div> 
+   
     </div>
 </template>
 
@@ -119,7 +117,7 @@ h1 {
     margin-top: 3%;
 }
 
-.container {
+.pokerTable {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -165,6 +163,7 @@ tbody {
     display: flex;
     flex-direction: row;
     justify-content: center;
+    margin-bottom: 15%;
 
     @media screen and (max-width: 780px) {
         flex-wrap: wrap;
