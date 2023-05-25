@@ -81,7 +81,7 @@ const handleSelectedCard = (cardNo) => {
 </script>
 
 <template>
-  <div>
+  
     <div class="pokerTable">
       <div class="row" id="pageTop">
         <div class="col-12">
@@ -132,7 +132,7 @@ const handleSelectedCard = (cardNo) => {
         </TransitionGroup>
       </div>
     </div>
-  </div>
+  
 </template>
 
 <style scoped>

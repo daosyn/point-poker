@@ -240,12 +240,13 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
+}
 
   .modal-inner {
     background: white;
     padding: 32px;
   }
-}
+
 
 /* Used for the Slalom font */
 @font-face {
