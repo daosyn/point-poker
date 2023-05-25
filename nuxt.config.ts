@@ -1,28 +1,30 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import vuetify from 'vite-plugin-vuetify'
+import vuetify from "vite-plugin-vuetify";
 export default defineNuxtConfig({
-  
-  modules: [["@nuxtjs/google-fonts", { families: { Rowdies: [300], Montserrat: [400, 500, 600] } }],
-  async (options, nuxt) => {
-    nuxt.hooks.hook('vite:extendConfig', config => config.plugins.push(
-      vuetify()
-    ))
-  },
-
+  modules: [
+    [
+      "@nuxtjs/google-fonts",
+      { families: { Rowdies: [300], Montserrat: [400, 500, 600] } },
+    ],
+    async (options, nuxt) => {
+      nuxt.hooks.hook("vite:extendConfig", (config) =>
+        config.plugins.push(vuetify())
+      );
+    },
   ],
   vite: {
     optimizeDeps: {
       include: ["axe-core"],
     },
     define: {
-      'process.env.DEBUG': false,
-  },
+      "process.env.DEBUG": false,
+    },
   },
   css: [
     "~/node_modules/bootstrap/dist/css/bootstrap.min.css",
-    "vuetify/lib/styles/main.sass"
+    "vuetify/lib/styles/main.sass",
   ],
   build: {
-    transpile: ['vuetify'],
+    transpile: ["vuetify"],
   },
 });

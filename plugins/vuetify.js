@@ -1,9 +1,8 @@
 // plugins/vuetify.js
-import './main.scss'
-import { createVuetify } from 'vuetify'
+import "./main.scss";
+import { createVuetify } from "vuetify";
 
-export default defineNuxtPlugin(nuxtApp => {
-    const vuetify = createVuetify({
-})
-nuxtApp.vueApp.use(vuetify)
-})
+export default defineNuxtPlugin((nuxtApp) => {
+  const vuetify = createVuetify({});
+  nuxtApp.vueApp.use(vuetify);
+});
