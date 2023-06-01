@@ -2,26 +2,28 @@
 const props = defineProps({
   pointNumber: String,
   cardSideUp: Boolean,
+  isMovable: Boolean,
+  isPicked: Boolean,
 });
 
 // has a card been selected?
-const cardSelected = ref(false);
+// const cardSelected = ref(false);
 // what is the current card?
-const chosenCard = ref(null);
+// const chosenCard = ref(null);
 
 const flipCards = () => {
   // card has been selected, so we emit the flag to let play.vue know that a card has been picked
-  cardSelected.value = !cardSelected.value;
-  emit("cardSide", cardSelected);
+  // cardSelected.value = !cardSelected.value;
+  // emit("cardSide", cardSelected);
 };
 
 // emit to tell play.vue what card the user picks.
-const emit = defineEmits(["pickedCard", "cardSide"]);
+const emit = defineEmits(["pickedCard"]);
 // NCB: think we can call Brandon's composable here
 const pickCard = () => {
   emit("pickedCard", props.pointNumber);
-  chosenCard.value = props.pointNumber;
-  flipCards();
+  // chosenCard.value = props.pointNumber;
+  // flipCards();
 };
 </script>
 
@@ -29,7 +31,8 @@ const pickCard = () => {
   <button
     v-if="props.cardSideUp"
     @click="pickCard"
-    class="pokerCard moveableCard"
+    class="pokerCard"
+    :class="{ movableCard: props.isMovable, pickedCard: props.isPicked }"
   >
     {{ props.pointNumber }}
   </button>
@@ -74,8 +77,13 @@ const pickCard = () => {
 }
 
 /* only move the cards if user hasn't selected one yet */
-.moveableCard:hover {
+.movableCard:hover {
   transform: translateY(-2.1rem);
   transition: transform 330ms ease-in-out;
+}
+
+.pickedCard {
+  background-color: aqua;
+  transform: translateY(-2.1rem);
 }
 </style>

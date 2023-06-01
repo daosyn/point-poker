@@ -6,11 +6,11 @@ export default (_: any, nuxt: any) => {
 
     nuxt.hook("close", () => io.close());
 
+    // 1:1 mapping of each socket id to a nickname
     let idMapping = new Map();
 
-    // estimates will be organized in maps per room,
-    // with room name being the object key
-    // and username being the map key
+    // one singular object of rooms
+    // rooms are maps with users being the key and the estimate being the value
     let rooms = Object.create({});
     // e.g.
     // { "example room": [{ user: "Brandon", estimate: 5 }, { user: "Matt", estimate: 3 }] }
@@ -48,9 +48,22 @@ export default (_: any, nuxt: any) => {
         rooms[roomName].set(user, estimate);
         emitToRoom(roomName);
         if (!hasNulls(rooms[roomName])) {
-          // everyone has voted, emit result to all users in room
-          io.to(roomName).emit("reveal", true);
+          // everyone has voted, ready to reveal result to all users in room
+          io.to(roomName).emit("set-reveal", true);
         }
+      });
+
+      socket.on("confirm-reveal", (roomName) =>
+        io.to(roomName).emit("set-confirm-reveal", true)
+      );
+
+      socket.on("reset-state", (roomName) => {
+        io.to(roomName).emit("set-reveal", false);
+        io.to(roomName).emit("set-confirm-reveal", false);
+        rooms[roomName].forEach((_value: any, user: string) =>
+          rooms[roomName].set(user, null)
+        );
+        emitToRoom(roomName);
       });
 
       socket.on("disconnect", () => {

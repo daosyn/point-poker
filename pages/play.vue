@@ -2,57 +2,56 @@
 import { ref } from "vue";
 
 const room = useRoom();
-const reveal = useReveal();
 const user = useUser();
 const roomName = useRoute().query.roomName;
 
-const selectedCard = ref("nothing");
-const cardsUp = ref(true);
+const reveal = useReveal();
+const revealConfirmed = useRevealConfirmed();
 
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
+const selectedCard = ref("");
 
 onMounted(() => {
   // connect user to room
-  user !== "" && roomName ? connect(user.value, roomName) : navigateTo("/");
+  user.value !== "" && roomName
+    ? connect(user.value, roomName)
+    : navigateTo("/");
 
   // TODO: consider configuring
   const values = ["1", "2", "3", "5", "8"];
   values.forEach((cardValue, idx) =>
     setTimeout(() => {
-      cards.value.push({ cardValue, cardSideUp: true });
+      cards.value.push(cardValue);
     }, idx * 500)
   );
 });
 
 // A computed array to change the 'cardSideUp' flag value for the cards the user *doesn't* pick
-const cardsWithSelected = computed(() => {
-  if (selectedCard.value != "nothing") {
-    if (cardsUp.value) {
-      for (let card in cards.value) {
-        if (selectedCard.value != cards.value[card].cardValue) {
-          cards.value[card].cardSideUp = false;
-        }
-      }
-    }
-  }
-  // create a new array so that Vue recognizes the change. It's not enough to just adjust the value
-  // NCB: see if there's a more efficient way of doing this? maybe with .match or something?
-  let shuffledCards = cards.value;
-  return shuffledCards;
-});
+// const cardsWithSelected = computed(() => {
+//   // if cards have been revealed, disallow user from selecting a card
+//   // we will not need this later
+//   // instead, switch card hand to a bar chart displaying distribution of votes
+//   if (revealConfirmed.value) {
+//     cards.value.forEach((card) => (card.cardSideUp = false));
 
-// failed (so far) attempt at not having the point numbers display immediately upon render
-const mounted = ref(false);
-onMounted(() => setTimeout(() => (mounted.value = true), 2000));
-
-// // placeholder for users & their selections
-// const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '2', name: 'Brandon Dao', card: '5' }, { sessionId: '3', name: 'Jordan Hare', card: '8' }])
+//     // for (let card in cards.value) {
+//     //   if (selectedCard.value != cards.value[card].cardValue) {
+//     //     cards.value[card].cardSideUp = false;
+//     //   }
+//     // }
+//   }
+//   return cards.value;
+// });
 
 const handleSelectedCard = (cardNo) => {
   selectedCard.value = cardNo;
   // use sessionStorage for name and room
   estimate(cardNo, user.value, roomName);
+};
+const goNextRound = (roomName) => {
+  selectedCard.value = "";
+  resetState(roomName);
 };
 </script>
 
@@ -60,42 +59,53 @@ const handleSelectedCard = (cardNo) => {
   <div class="pokerTable">
     <div class="row" id="pageTop">
       <div class="col-12">
-        <h2>Welcome to "{{ roomName }}"</h2>
-        <h2 v-if="selectedCard != 'nothing'">
-          You selected {{ selectedCard }}!
-        </h2>
-        <h2 v-else>Pick a card, any card!</h2>
+        <h1>room name: {{ roomName }}</h1>
       </div>
     </div>
-    <div class="row">
-      <TransitionGroup id="cardTable" tag="span" name="cardShuffle" appear>
-        <span v-for="[user, estimate] in room" :key="user" class="tableCard">
-          <label>{{ user }}</label>
-          <Card
-            v-if="estimate"
-            :pointNumber="estimate"
-            :cardSideUp="reveal"
-            style="width: 100%"
-          />
-        </span>
-      </TransitionGroup>
+    <div class="row" v-if="reveal">
+      <button
+        v-if="revealConfirmed"
+        class="tableButton"
+        @click="goNextRound(roomName)"
+      >
+        Next Round
+      </button>
+      <button v-else class="tableButton" @click="confirmReveal(roomName)">
+        Reveal
+      </button>
     </div>
     <div class="row">
-      <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
-      <TransitionGroup id="myCards" tag="section" name="cardShuffle" appear>
+      <span id="cardTable">
+        <TransitionGroup name="cardShuffle">
+          <span v-for="[user, estimate] in room" :key="user" class="tableCard">
+            <label>{{ user }}</label>
+            <Card
+              v-if="estimate"
+              :pointNumber="estimate"
+              :cardSideUp="revealConfirmed"
+              style="width: 100%"
+              :isMovable="false"
+              :isPicked="false"
+            />
+          </span>
+        </TransitionGroup>
+      </span>
+    </div>
+    <div class="row">
+      <section id="myCards">
+        <!-- this is breaking the reset currently -->
+        <!-- <TransitionGroup name="cardShuffle"> -->
         <Card
           @pickedCard="handleSelectedCard"
-          @cardSide="
-            (side) => {
-              cardsUp = side.value;
-            }
-          "
-          v-for="card in cardsWithSelected"
-          :key="card.cardValue"
-          :pointNumber="card.cardValue"
-          :cardSideUp="card.cardSideUp"
+          v-for="card in cards"
+          :key="card"
+          :pointNumber="card"
+          :cardSideUp="!revealConfirmed"
+          :isMovable="selectedCard !== card"
+          :isPicked="selectedCard === card"
         />
-      </TransitionGroup>
+        <!-- </TransitionGroup> -->
+      </section>
     </div>
   </div>
 </template>
@@ -108,6 +118,22 @@ h2 {
 
 #pageTop {
   margin-top: 3%;
+}
+
+.tableButton {
+  color: white;
+  background-color: blue;
+  width: 200px;
+  border-radius: 5px;
+  animation: glow 1s infinite alternate;
+}
+@keyframes glow {
+  from {
+    box-shadow: 0 0 10px -10px lightblue;
+  }
+  to {
+    box-shadow: 0 0 10px 10px lightblue;
+  }
 }
 
 #cardTable {
