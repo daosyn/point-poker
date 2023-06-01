@@ -1,23 +1,20 @@
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:3000");
+const socket = io();
 
-export function connect(room: string) {
-  const estimates = useEstimates();
-  socket.emit("join-room", room);
-  socket.on("connect", () => {});
+export function connect(user: string, roomToJoin: string) {
+  const room = useRoom();
+  const reveal = useReveal();
+  socket.emit("join-room", user, roomToJoin);
 
-  socket.on("disconnect", () => {});
-
-  socket.on("estimates", (newEstimates) => {
-    // update estimates
-    estimates.value = newEstimates;
+  socket.on("update-room", (updatedRoom) => {
+    room.value = updatedRoom;
+  });
+  socket.on("reveal", () => {
+    reveal.value = true;
   });
 }
 
-// TODO: not sure if needed
-// export function disconnect() {};
-
 export function estimate(estimate: number, user: string, roomName: string) {
-  socket.emit("estimate", estimate, user, roomName);
+  socket.emit("send-estimate", estimate, user, roomName);
 }

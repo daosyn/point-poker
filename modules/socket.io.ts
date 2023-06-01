@@ -2,51 +2,63 @@ import { Server } from "socket.io";
 
 export default (_: any, nuxt: any) => {
   nuxt.hook("listen", (server: any) => {
-    const io = new Server(server, {
-      cors: {
-        origin: "*",
-      },
-    });
+    const io = new Server(server);
 
     nuxt.hook("close", () => io.close());
+
+    let idMapping = new Map();
 
     // estimates will be organized in maps per room,
     // with room name being the object key
     // and username being the map key
-    let estimateMapping = Object.create({});
+    let rooms = Object.create({});
     // e.g.
     // { "example room": [{ user: "Brandon", estimate: 5 }, { user: "Matt", estimate: 3 }] }
 
     io.on("connection", (socket) => {
-      socket.on("join-room", (roomName) => {
+      const emitToRoom = (roomName: string) =>
+        // maps need to be serialized to send back to client
+        io.to(roomName).emit("update-room", [...rooms[roomName].entries()]);
+
+      socket.on("join-room", (user, roomName) => {
         socket.join(roomName);
-        if (!estimateMapping[roomName]) {
+        if (!rooms[roomName]) {
           // initialize map for room
           // assuming first user is solution owner who is "hosting"
           // TODO: make this more robust
-          estimateMapping[roomName] = { size: 0, estimates: [] };
+          rooms[roomName] = new Map();
+          rooms[roomName].set(user, null);
         } else {
           // new user has joined room
-          estimateMapping[roomName].size++;
+          rooms[roomName].set(user, null);
+        }
+        idMapping.set(socket.id, { user, roomName });
+        emitToRoom(roomName);
+      });
+
+      const hasNulls = (map: Map<string, number>) => {
+        for (let [_k, v] of map) {
+          if (v === null) {
+            return true;
+          }
+        }
+        return false;
+      };
+      socket.on("send-estimate", (estimate, user, roomName) => {
+        rooms[roomName].set(user, estimate);
+        emitToRoom(roomName);
+        if (!hasNulls(rooms[roomName])) {
+          // everyone has voted, emit result to all users in room
+          io.to(roomName).emit("reveal", true);
         }
       });
-      socket.on("estimate", (estimate, user, roomName) => {
-        const estimates = estimateMapping[roomName].estimates;
-        const userFound = estimates.find((e: any) => e.user === user);
-        if (!userFound) {
-          estimates.push({ user, estimate });
-        } else {
-          userFound.estimate = estimate;
-        }
-        // disabling this for demo
-        // if (estimateMapping[roomName].size === estimates.length) {
-        // everyone has voted, emit result to all users in room
-        io.to(roomName).emit("estimates", estimates);
-        // }
-      });
+
       socket.on("disconnect", () => {
-        // handle removing the user from the room, etc.
-        estimateMapping = Object.create({});
+        // handle removing the user from the room
+        const { user, roomName } = idMapping.get(socket.id);
+        rooms[roomName].delete(user);
+        emitToRoom(roomName);
+        idMapping.delete(socket.id);
       });
     });
   });

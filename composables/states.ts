@@ -1,3 +1,3 @@
-export const useEstimates = () =>
-  useState<{ user: string; estimate: number }[]>("estimates", () => []);
-export const useUser = () => useState<string>("user", () => "user");
+export const useRoom = () => useState<[]>("room", () => []);
+export const useReveal = () => useState<boolean>("reveal", () => false);
+export const useUser = () => useState<string>("user", () => "");

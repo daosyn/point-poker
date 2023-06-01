@@ -7,10 +7,11 @@ export default defineNuxtConfig({
       { families: { Rowdies: [300], Montserrat: [400, 500, 600] } },
     ],
     async (options, nuxt) => {
-      nuxt.hooks.hook("vite:extendConfig", (config) =>
-        config.plugins.push(vuetify())
-      );
+      nuxt.hooks.hook("vite:extendConfig", (config) => {
+        config.plugins?.push(vuetify());
+      });
     },
+    // './modules/socket.io.ts',
   ],
   vite: {
     optimizeDeps: {
