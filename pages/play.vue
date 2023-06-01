@@ -5,47 +5,32 @@ const room = useRoom();
 const reveal = useReveal();
 const user = useUser();
 const roomName = useRoute().query.roomName;
-onMounted(() =>
-  user !== "" && roomName ? connect(user.value, roomName) : navigateTo("/")
-);
 
 const selectedCard = ref("nothing");
 const cardsUp = ref(true);
 
-// Each card has a number and a flag to denote if you should see the number or the back of the card (once a card has been selected you don't see any of the other numbers anymore)
-const cards = ref([
-  {
-    cardNumber: "1",
-    cardSideUp: true,
-  },
-  {
-    cardNumber: "2",
-    cardSideUp: true,
-  },
-  {
-    cardNumber: "3",
-    cardSideUp: true,
-  },
-  {
-    cardNumber: "5",
-    cardSideUp: true,
-  },
-  {
-    cardNumber: "8",
-    cardSideUp: true,
-  },
-  {
-    cardNumber: "13",
-    cardSideUp: true,
-  },
-]);
+// each card has a number and a flag to denote if you should see the number or the back of the card
+const cards = ref([]);
+
+onMounted(() => {
+  // connect user to room
+  user !== "" && roomName ? connect(user.value, roomName) : navigateTo("/");
+
+  // TODO: consider configuring
+  const values = ["1", "2", "3", "5", "8"];
+  values.forEach((cardValue, idx) =>
+    setTimeout(() => {
+      cards.value.push({ cardValue, cardSideUp: true });
+    }, idx * 500)
+  );
+});
 
 // A computed array to change the 'cardSideUp' flag value for the cards the user *doesn't* pick
 const cardsWithSelected = computed(() => {
   if (selectedCard.value != "nothing") {
     if (cardsUp.value) {
       for (let card in cards.value) {
-        if (selectedCard.value != cards.value[card].cardNumber) {
+        if (selectedCard.value != cards.value[card].cardValue) {
           cards.value[card].cardSideUp = false;
         }
       }
@@ -97,8 +82,7 @@ const handleSelectedCard = (cardNo) => {
     </div>
     <div class="row">
       <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
-      <!-- <TransitionGroup tag="Card" name="cardShuffle" appear> -->
-      <section id="myCards">
+      <TransitionGroup id="myCards" tag="section" name="cardShuffle" appear>
         <Card
           @pickedCard="handleSelectedCard"
           @cardSide="
@@ -107,12 +91,11 @@ const handleSelectedCard = (cardNo) => {
             }
           "
           v-for="card in cardsWithSelected"
-          :key="card.cardNumber"
-          :pointNumber="card.cardNumber"
+          :key="card.cardValue"
+          :pointNumber="card.cardValue"
           :cardSideUp="card.cardSideUp"
         />
-      </section>
-      <!-- </TransitionGroup> -->
+      </TransitionGroup>
     </div>
   </div>
 </template>
