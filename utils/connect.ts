@@ -4,10 +4,15 @@ const socket = io();
 
 export function connect(user: string, roomToJoin: string) {
   const room = useRoom();
+  const messageLog = useMessageLog();
   const reveal = useReveal();
   const revealConfirmed = useRevealConfirmed();
+  const selectedCard = useSelectedCard();
   socket.emit("join-room", user, roomToJoin);
 
+  socket.on("update-message-log", (newMessageArr) => {
+    messageLog.value = newMessageArr;
+  });
   socket.on("update-room", (updatedRoom) => {
     room.value = updatedRoom;
   });
@@ -17,6 +22,13 @@ export function connect(user: string, roomToJoin: string) {
   socket.on("set-confirm-reveal", (newValue) => {
     revealConfirmed.value = newValue;
   });
+  socket.on("reset-selected", () => {
+    selectedCard.value = "";
+  });
+}
+
+export function sendMessage(user: string, roomName: string, message: string) {
+  socket.emit("send-message", user, roomName, message);
 }
 
 export function confirmReveal(roomName: string) {

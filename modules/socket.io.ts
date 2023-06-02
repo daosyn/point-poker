@@ -15,6 +15,9 @@ export default (_: any, nuxt: any) => {
     // e.g.
     // { "example room": [{ user: "Brandon", estimate: 5 }, { user: "Matt", estimate: 3 }] }
 
+    // creating yet another object for messages...
+    let messages = Object.create({});
+
     io.on("connection", (socket) => {
       const emitToRoom = (roomName: string) =>
         // maps need to be serialized to send back to client
@@ -27,13 +30,20 @@ export default (_: any, nuxt: any) => {
           // assuming first user is solution owner who is "hosting"
           // TODO: make this more robust
           rooms[roomName] = new Map();
+          messages[roomName] = [];
           rooms[roomName].set(user, null);
         } else {
           // new user has joined room
           rooms[roomName].set(user, null);
+          io.to(roomName).emit("update-message-log", messages[roomName]);
         }
         idMapping.set(socket.id, { user, roomName });
         emitToRoom(roomName);
+      });
+
+      socket.on("send-message", (user, roomName, message) => {
+        messages[roomName].push({ user, message });
+        io.to(roomName).emit("update-message-log", messages[roomName]);
       });
 
       const hasNulls = (map: Map<string, number>) => {
@@ -60,6 +70,7 @@ export default (_: any, nuxt: any) => {
       socket.on("reset-state", (roomName) => {
         io.to(roomName).emit("set-reveal", false);
         io.to(roomName).emit("set-confirm-reveal", false);
+        io.to(roomName).emit("reset-selected");
         rooms[roomName].forEach((_value: any, user: string) =>
           rooms[roomName].set(user, null)
         );
@@ -72,6 +83,8 @@ export default (_: any, nuxt: any) => {
         rooms[roomName].delete(user);
         emitToRoom(roomName);
         idMapping.delete(socket.id);
+        // if no more users in room, delete messages
+        // delete messages[roomName];
       });
     });
   });

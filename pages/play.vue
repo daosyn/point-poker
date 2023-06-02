@@ -3,14 +3,18 @@ import { ref } from "vue";
 
 const room = useRoom();
 const user = useUser();
-const roomName = useRoute().query.roomName;
+const roomName = atob(useRoute().query.roomName);
+
+const messageLog = useMessageLog();
 
 const reveal = useReveal();
 const revealConfirmed = useRevealConfirmed();
 
+const selectedCard = useSelectedCard();
+
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
-const selectedCard = ref("");
+const message = ref("");
 
 onMounted(() => {
   // connect user to room
@@ -44,6 +48,10 @@ onMounted(() => {
 //   return cards.value;
 // });
 
+const handleSendMessage = () => {
+  sendMessage(user.value, roomName, message.value);
+  message.value = "";
+};
 const handleSelectedCard = (cardNo) => {
   selectedCard.value = cardNo;
   // use sessionStorage for name and room
@@ -107,6 +115,21 @@ const goNextRound = (roomName) => {
         <!-- </TransitionGroup> -->
       </section>
     </div>
+    <div class="row" v-if="revealConfirmed">
+      <ul>
+        <li v-for="{ user, message } in messageLog">
+          {{ user }}: {{ message }}
+        </li>
+      </ul>
+    </div>
+    <div class="row">
+      <input
+        type="text"
+        v-model="message"
+        @keyup.enter="handleSendMessage"
+        style="background-color: aqua"
+      />
+    </div>
   </div>
 </template>
 
@@ -114,6 +137,10 @@ const goNextRound = (roomName) => {
 h2 {
   font-family: "Montserrat";
   width: 100%;
+}
+
+ul {
+  list-style-type: none;
 }
 
 #pageTop {

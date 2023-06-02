@@ -92,10 +92,7 @@ export default {
       const user = useUser();
       this.attendeeRoomName = prompt("What is the room name you want to join?");
       user.value = prompt("What is your username?");
-      await navigateTo(`/play?roomName=${this.attendeeRoomName}`);
-    },
-    send(estimate) {
-      alert(estimate);
+      await navigateTo(`/play?roomName=${btoa(this.attendeeRoomName)}`);
     },
     async promptHost() {
       // let element = this.$refs.modal.$el
@@ -104,7 +101,7 @@ export default {
       this.isHost = true;
       this.hostRoomName = prompt("What would you like to name the lobby?");
       user.value = prompt("What is your username?");
-      await navigateTo(`/play?roomName=${this.hostRoomName}`);
+      await navigateTo(`/play?roomName=${btoa(this.hostRoomName)}`);
     },
     toggleModal(trigger) {
       this.showModal = true;
