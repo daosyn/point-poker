@@ -1,6 +1,13 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import vuetify from "vite-plugin-vuetify";
 export default defineNuxtConfig({
+  // app: {
+  //   head: {
+  //     link: [
+  //       { rel: 'icon', type: 'image/ico', href: './assets/images/favicon.ico'}
+  //     ]
+  //   }
+  // },
   modules: [
     [
       "@nuxtjs/google-fonts",
