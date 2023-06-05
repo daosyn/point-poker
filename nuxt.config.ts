@@ -1,6 +1,11 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import vuetify from "vite-plugin-vuetify";
 export default defineNuxtConfig({
+  app: {
+    head: {
+      title: 'Point Planning Poker'
+    }
+  },
   modules: [
     [
       "@nuxtjs/google-fonts",
