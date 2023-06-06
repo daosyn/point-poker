@@ -1,20 +1,19 @@
-# Nuxt 3 Minimal Starter
+# Slalom Point Planning Poker
 
-Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+Avoid anchoring! Use this tool to vote on estimates for user stories in a way that avoids cognitive biases.
+
+<!-- insert gif here -->
+
+## Stack
+
+This project is a [Nuxt 3](https://nuxt.com) web application that concurrently runs a [Socket.io](https://socket.io) server.
 
 ## Setup
 
 Make sure to install the dependencies:
 
 ```bash
-# yarn
-yarn install
-
-# npm
-npm install
-
-# pnpm
-pnpm install
+npm i
 ```
 
 ## Development Server
