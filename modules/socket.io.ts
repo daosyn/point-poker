@@ -59,18 +59,16 @@ export default (_: any, nuxt: any) => {
         emitToRoom(roomName);
         if (!hasNulls(rooms[roomName])) {
           // everyone has voted, ready to reveal result to all users in room
-          io.to(roomName).emit("set-reveal", true);
+          io.to(roomName).emit("reveal");
         }
       });
 
       socket.on("confirm-reveal", (roomName) =>
-        io.to(roomName).emit("set-confirm-reveal", true)
+        io.to(roomName).emit("confirm-reveal")
       );
 
       socket.on("reset-state", (roomName) => {
-        io.to(roomName).emit("set-reveal", false);
-        io.to(roomName).emit("set-confirm-reveal", false);
-        io.to(roomName).emit("reset-selected");
+        io.to(roomName).emit("reset-state");
         rooms[roomName].forEach((_value: any, user: string) =>
           rooms[roomName].set(user, null)
         );
@@ -84,7 +82,9 @@ export default (_: any, nuxt: any) => {
         emitToRoom(roomName);
         idMapping.delete(socket.id);
         // if no more users in room, delete messages
-        // delete messages[roomName];
+        if (rooms[roomName].size === 0) {
+          delete messages[roomName];
+        }
       });
     });
   });

@@ -1,5 +1,12 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted, onUpdated } from "vue";
+import {
+  Chart,
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+} from "chart.js";
 
 const room = useRoom();
 const user = useUser();
@@ -16,19 +23,65 @@ const selectedCard = useSelectedCard();
 const cards = ref([]);
 const message = ref("");
 
+// TODO: consider configuring
+const values = ["1", "2", "3", "5", "8"];
+
 onMounted(() => {
   // connect user to room
   user.value !== "" && roomName
     ? connect(user.value, roomName)
     : navigateTo("/");
 
-  // TODO: consider configuring
-  const values = ["1", "2", "3", "5", "8"];
   values.forEach((cardValue, idx) =>
     setTimeout(() => {
       cards.value.push(cardValue);
     }, idx * 500)
   );
+});
+
+onUpdated(() => {
+  if (revealConfirmed.value) {
+    Chart.register(BarController, BarElement, CategoryScale, LinearScale);
+    const results = values.flatMap((value) => {
+      let count = 0;
+      room.value.forEach((user) => {
+        // user[1] is the user's estimate
+        if (user[1] === value) {
+          count++;
+        }
+      });
+      return count;
+    });
+    new Chart(document.getElementById("resultsChart"), {
+      type: "bar",
+      data: {
+        labels: values,
+        datasets: [
+          {
+            label: "# of Votes",
+            data: results,
+            borderWidth: 1,
+            backgroundColor: "blue",
+          },
+        ],
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+        ticks: {
+          stepSize: 1,
+        },
+      },
+    });
+  } else {
+    let chartStatus = Chart.getChart("resultsChart");
+    if (chartStatus != undefined) {
+      chartStatus.destroy();
+    }
+  }
 });
 
 // A computed array to change the 'cardSideUp' flag value for the cards the user *doesn't* pick
@@ -58,7 +111,6 @@ const handleSelectedCard = (cardNo) => {
   estimate(cardNo, user.value, roomName);
 };
 const goNextRound = (roomName) => {
-  selectedCard.value = "";
   resetState(roomName);
 };
 </script>
@@ -100,7 +152,7 @@ const goNextRound = (roomName) => {
       </span>
     </div>
     <div class="row">
-      <section id="myCards">
+      <section v-if="!revealConfirmed" id="myCards">
         <!-- this is breaking the reset currently -->
         <!-- <TransitionGroup name="cardShuffle"> -->
         <Card
@@ -108,12 +160,13 @@ const goNextRound = (roomName) => {
           v-for="card in cards"
           :key="card"
           :pointNumber="card"
-          :cardSideUp="!revealConfirmed"
+          :cardSideUp="true"
           :isMovable="selectedCard !== card"
           :isPicked="selectedCard === card"
         />
         <!-- </TransitionGroup> -->
       </section>
+      <canvas id="resultsChart" v-else></canvas>
     </div>
     <div class="row" v-if="revealConfirmed">
       <ul>

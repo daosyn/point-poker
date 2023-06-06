@@ -16,13 +16,15 @@ export function connect(user: string, roomToJoin: string) {
   socket.on("update-room", (updatedRoom) => {
     room.value = updatedRoom;
   });
-  socket.on("set-reveal", (newValue) => {
-    reveal.value = newValue;
+  socket.on("reveal", () => {
+    reveal.value = true;
   });
-  socket.on("set-confirm-reveal", (newValue) => {
-    revealConfirmed.value = newValue;
+  socket.on("confirm-reveal", () => {
+    revealConfirmed.value = true;
   });
-  socket.on("reset-selected", () => {
+  socket.on("reset-state", () => {
+    reveal.value = false;
+    revealConfirmed.value = false;
     selectedCard.value = "";
   });
 }
