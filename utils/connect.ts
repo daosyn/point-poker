@@ -29,8 +29,13 @@ export function connect(user: string, roomToJoin: string) {
   });
 }
 
-export function sendMessage(user: string, roomName: string, message: string) {
-  socket.emit("send-message", user, roomName, message);
+export function sendMessage(
+  user: string,
+  roomName: string,
+  message: string,
+  dotColor: number
+) {
+  socket.emit("send-message", user, roomName, message, dotColor);
 }
 
 export function confirmReveal(roomName: string) {

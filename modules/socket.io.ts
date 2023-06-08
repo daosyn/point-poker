@@ -41,8 +41,8 @@ export default (_: any, nuxt: any) => {
         emitToRoom(roomName);
       });
 
-      socket.on("send-message", (user, roomName, message) => {
-        messages[roomName].push({ user, message });
+      socket.on("send-message", (user, roomName, message, dotColor) => {
+        messages[roomName].push({ user, message, dotColor });
         io.to(roomName).emit("update-message-log", messages[roomName]);
       });
 

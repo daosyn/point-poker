@@ -11,6 +11,7 @@ import {
 const room = useRoom();
 const user = useUser();
 const roomName = atob(useRoute().query.roomName);
+const story = `Look it's a story!`;
 
 const messageLog = useMessageLog();
 
@@ -18,6 +19,10 @@ const reveal = useReveal();
 const revealConfirmed = useRevealConfirmed();
 
 const selectedCard = useSelectedCard();
+
+// the chatterColor array holds Slalom's brand colors, and we use colorPicker to set a specific index later
+const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
+let colorPicker = 0;
 
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
@@ -61,11 +66,12 @@ onUpdated(() => {
             label: "# of Votes",
             data: results,
             borderWidth: 1,
-            backgroundColor: "blue",
+            backgroundColor: "#0C62FB",
           },
         ],
       },
       options: {
+        maintainAspectRatio: false,
         scales: {
           y: {
             beginAtZero: true,
@@ -102,7 +108,9 @@ onUpdated(() => {
 // });
 
 const handleSendMessage = () => {
-  sendMessage(user.value, roomName, message.value);
+  // every time someone sends a message, we iterate through the Slalom colors
+  colorPicker == 4 ? (colorPicker = 0) : (colorPicker += 1);
+  sendMessage(user.value, roomName, message.value, colorPicker);
   message.value = "";
 };
 const handleSelectedCard = (cardNo) => {
@@ -116,12 +124,10 @@ const goNextRound = (roomName) => {
 </script>
 
 <template>
+  <div class="row justify-content-center" id="pageTop">
+    <Story :header="roomName" :content="story" />
+  </div>
   <div class="pokerTable">
-    <div class="row" id="pageTop">
-      <div class="col-12">
-        <h1>room name: {{ roomName }}</h1>
-      </div>
-    </div>
     <div class="row" v-if="reveal">
       <button
         v-if="revealConfirmed"
@@ -166,15 +172,38 @@ const goNextRound = (roomName) => {
         />
         <!-- </TransitionGroup> -->
       </section>
-      <canvas id="resultsChart" v-else></canvas>
+      <section v-else id="analysis">
+        <div class="row justify-content-between">
+          <div id="chartContainer" class="col-6">
+            <canvas id="resultsChart"></canvas>
+          </div>
+          <div class="col-6">
+            <!-- NCB: need to make this responsive lol -->
+            <v-card id="chatterBox">
+              <v-card-text>
+                <div class="font-weight-bold ms-1 mb-2">Chatter</div>
+                <v-timeline density="compact" align="start">
+                  <v-timeline-item
+                    v-for="{ user, message, dotColor } in messageLog"
+                    :key="message"
+                    :dot-color="chatterColor[dotColor]"
+                    size="x-small"
+                  >
+                    <div class="mb-4">
+                      <div class="font-weight-normal">
+                        <strong>{{ user }}</strong>
+                      </div>
+                      <div>{{ message }}</div>
+                    </div>
+                  </v-timeline-item>
+                </v-timeline>
+              </v-card-text>
+            </v-card>
+          </div>
+        </div>
+      </section>
     </div>
-    <div class="row" v-if="revealConfirmed">
-      <ul>
-        <li v-for="{ user, message } in messageLog">
-          {{ user }}: {{ message }}
-        </li>
-      </ul>
-    </div>
+
     <div class="row">
       <input
         type="text"
@@ -202,15 +231,17 @@ ul {
 
 .tableButton {
   color: white;
-  background-color: blue;
+  background-color: #0c62fb;
   width: 200px;
   border-radius: 5px;
   animation: glow 1s infinite alternate;
 }
+
 @keyframes glow {
   from {
     box-shadow: 0 0 10px -10px lightblue;
   }
+
   to {
     box-shadow: 0 0 10px 10px lightblue;
   }
@@ -228,24 +259,6 @@ ul {
 
 .tableCard {
   width: 100px;
-}
-
-thead {
-  font-family: "Montserrat";
-  font-size: 1.25em;
-}
-
-/* NCB: below seems to be getting duplicated in the compiled css. also getting deprecated message about the above use of deep, so should probably be refactored */
-th.text-left:deep {
-  font-weight: 600 !important;
-}
-
-tbody tr {
-  font-family: "Montserrat";
-}
-
-tbody {
-  border: 0 1 grey !important;
 }
 
 .cardShuffle-enter-active,
@@ -268,5 +281,21 @@ tbody {
   @media screen and (max-width: 780px) {
     flex-wrap: wrap;
   }
+}
+
+/* NCB: need to make accessible/focus-able */
+#chatterBox {
+  height: 30vh;
+  width: 30vh;
+  overflow: auto;
+}
+
+#analysis {
+  margin-top: 2%;
+  margin-bottom: 2%;
+}
+
+#chartContainer {
+  height: 30vh;
 }
 </style>
