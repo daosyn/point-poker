@@ -54,7 +54,7 @@ const pickCard = () => {
   font-family: "Rowdies";
   padding: 8% 3% 8% 3%;
   font-size: 5em;
-  min-width: 30%;
+  min-width: 35%;
   color: #0c62fb;
   margin: 1%;
   border: 10px solid transparent;
@@ -83,7 +83,7 @@ const pickCard = () => {
 }
 
 .pickedCard {
-  background-color: aqua;
+  background-color: #1be1f2;
   transform: translateY(-2.1rem);
 }
 </style>

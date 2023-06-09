@@ -159,18 +159,17 @@ const goNextRound = (roomName) => {
     </div>
     <div class="row">
       <section v-if="!revealConfirmed" id="myCards">
-        <!-- this is breaking the reset currently -->
-        <!-- <TransitionGroup name="cardShuffle"> -->
-        <Card
-          @pickedCard="handleSelectedCard"
-          v-for="card in cards"
-          :key="card"
-          :pointNumber="card"
-          :cardSideUp="true"
-          :isMovable="selectedCard !== card"
-          :isPicked="selectedCard === card"
-        />
-        <!-- </TransitionGroup> -->
+        <TransitionGroup name="cardLayout">
+          <Card
+            @pickedCard="handleSelectedCard"
+            v-for="card in cards"
+            :key="card"
+            :pointNumber="card"
+            :cardSideUp="true"
+            :isMovable="selectedCard !== card"
+            :isPicked="selectedCard === card"
+          />
+        </TransitionGroup>
       </section>
       <section v-else id="analysis">
         <div class="row justify-content-between">
@@ -253,11 +252,11 @@ ul {
 
 @keyframes glow {
   from {
-    box-shadow: 0 0 10px -10px lightblue;
+    box-shadow: 0 0 10px -10px #1be1f2;
   }
 
   to {
-    box-shadow: 0 0 10px 10px lightblue;
+    box-shadow: 0 0 10px 10px #1be1f2;
   }
 }
 
@@ -311,5 +310,16 @@ ul {
 
 #chartContainer {
   height: 30vh;
+}
+
+.cardLayout-enter-active {
+  transition: all 3s ease;
+}
+.cardLayout-enter-from {
+  opacity: 0;
+  transform: translateX(150px);
+}
+.cardLayout-enter-to {
+  opacity: 1;
 }
 </style>
