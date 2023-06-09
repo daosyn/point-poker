@@ -23,7 +23,7 @@
       <v-main>
         <slot />
       </v-main>
-      <v-footer class="d-flex justify-center">
+      <v-footer class="d-flex justify-center" :app="true">
         <img
           id="footer"
           src="../assets/images/slalom_Color_Bar.png"
