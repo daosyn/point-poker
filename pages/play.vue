@@ -11,7 +11,6 @@ import {
 const room = useRoom();
 const user = useUser();
 const roomName = atob(useRoute().query.roomName);
-const story = `Look it's a story!`;
 
 const messageLog = useMessageLog();
 
@@ -125,7 +124,7 @@ const goNextRound = (roomName) => {
 
 <template>
   <div class="row justify-content-center" id="pageTop">
-    <Story :header="roomName" :content="story" />
+    <Story :header="roomName" />
   </div>
   <div class="pokerTable">
     <div class="row" v-if="reveal">
