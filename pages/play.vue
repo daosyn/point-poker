@@ -205,17 +205,31 @@ const goNextRound = (roomName) => {
     </div>
 
     <div class="row">
-      <input
-        type="text"
-        v-model="message"
-        @keyup.enter="handleSendMessage"
-        style="background-color: aqua"
-      />
+      <div id="messageInput">
+        <v-input title="Message Input">
+          <v-text-field
+            id="messageInputField"
+            v-model="message"
+            label="Leave a Message"
+            @keyup.enter="handleSendMessage"
+            size="50"
+          ></v-text-field>
+        </v-input>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+#messageInput {
+  display: block;
+  width: 100%;
+}
+.messageBox {
+  display: block;
+  width: 100%;
+}
+
 h2 {
   font-family: "Montserrat";
   width: 100%;
@@ -272,11 +286,11 @@ ul {
 }
 
 #myCards {
-  margin-top: 25%;
+  margin-top: 15%;
   display: flex;
   flex-direction: row;
   justify-content: center;
-  margin-bottom: 15%;
+  margin-bottom: 10%;
 
   @media screen and (max-width: 780px) {
     flex-wrap: wrap;
