@@ -58,7 +58,7 @@ const changeStory = () => {
   width: 100%;
   font-family: "Montserrat";
   margin-bottom: 7%;
-  padding: 3%;
+  padding: 3% 3% 1% 3%;
   border: 5px solid transparent;
   border-image: url("../assets/images/Slalom_Color_Bar.png") 20 stretch;
   border-radius: 15px;
