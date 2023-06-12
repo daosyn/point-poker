@@ -1,16 +1,11 @@
 <script setup>
 const props = defineProps({
   header: String,
-  content: String,
 });
-const currentStory = ref("");
-const newStory = ref(true);
+const storyTitle = useStoryTitle();
+const enterStory = useEnterStory();
 const addStory = () => {
-  newStory.value = !newStory.value;
-};
-const changeStory = () => {
-  newStory.value = !newStory.value;
-  currentStory.value = "";
+  enterStory.value = false;
 };
 </script>
 
@@ -21,13 +16,13 @@ const changeStory = () => {
         <h4><b>Room Name:</b> {{ header }}</h4>
       </div>
       <div class="row">
-        <div v-if="newStory" class="storyInfo">
+        <div v-if="enterStory" class="storyInfo">
           <!-- NCB: figure out accessibility -->
           <div id="storyTitle">
             <v-input title="Story Title">
               <v-text-field
                 id="storyTitleInput"
-                v-model="currentStory"
+                v-model="storyTitle"
                 label="Story Title"
                 @keyup.enter="addStory"
               ></v-text-field>
@@ -40,12 +35,7 @@ const changeStory = () => {
         <div v-else class="storyInfo extraTop">
           <!-- NCB: probably need some kind of character limit -->
           <div class="storyInput">
-            <h5><b>Story: </b>{{ currentStory }}</h5>
-          </div>
-          <div class="storyButton">
-            <v-btn rounded="xl" block @click="changeStory"
-              >Enter Next Story</v-btn
-            >
+            <h5><b>Story: </b>{{ storyTitle }}</h5>
           </div>
         </div>
       </div>

@@ -9,3 +9,6 @@ export const useRevealConfirmed = () =>
 export const useUser = () => useState<string>("user", () => "");
 
 export const useSelectedCard = () => useState<string>("selectedCard", () => "");
+
+export const useStoryTitle = () => useState<string>("storyTitle", () => "");
+export const useEnterStory = () => useState<boolean>("enterStory", () => true);

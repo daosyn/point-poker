@@ -8,6 +8,8 @@ export function connect(user: string, roomToJoin: string) {
   const reveal = useReveal();
   const revealConfirmed = useRevealConfirmed();
   const selectedCard = useSelectedCard();
+  const storyTitle = useStoryTitle();
+  const enterStory = useEnterStory();
   socket.emit("join-room", user, roomToJoin);
 
   socket.on("update-message-log", (newMessageArr) => {
@@ -26,6 +28,8 @@ export function connect(user: string, roomToJoin: string) {
     reveal.value = false;
     revealConfirmed.value = false;
     selectedCard.value = "";
+    storyTitle.value = "";
+    enterStory.value = true;
   });
 }
 
