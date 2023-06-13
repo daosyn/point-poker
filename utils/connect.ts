@@ -8,6 +8,8 @@ export function connect(user: string, roomToJoin: string) {
   const reveal = useReveal();
   const revealConfirmed = useRevealConfirmed();
   const selectedCard = useSelectedCard();
+  const storyTitle = useStoryTitle();
+  const enterStory = useEnterStory();
   socket.emit("join-room", user, roomToJoin);
 
   socket.on("update-message-log", (newMessageArr) => {
@@ -26,11 +28,18 @@ export function connect(user: string, roomToJoin: string) {
     reveal.value = false;
     revealConfirmed.value = false;
     selectedCard.value = "";
+    storyTitle.value = "";
+    enterStory.value = true;
   });
 }
 
-export function sendMessage(user: string, roomName: string, message: string) {
-  socket.emit("send-message", user, roomName, message);
+export function sendMessage(
+  user: string,
+  roomName: string,
+  message: string,
+  dotColor: number
+) {
+  socket.emit("send-message", user, roomName, message, dotColor);
 }
 
 export function confirmReveal(roomName: string) {
