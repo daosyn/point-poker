@@ -1,0 +1,40 @@
+#!/usr/bin/env groovy
+pipeline {
+    agent any
+    environment {
+        AWS_DEFAULT_REGION = "us-east-1"
+    }
+     stages {
+        stage("Build Image") {
+            steps {
+                sh 'docker login -u AWS -p $(aws ecr get-login-password --region us-east-1) 879306600352.dkr.ecr.us-east-1.amazonaws.com'
+                sh 'docker build -t planning-poker .'
+                sh 'docker tag planning-poker:latest 879306600352.dkr.ecr.us-east-1.amazonaws.com/planning-poker:""$BUILD_ID""'
+                sh 'docker push 879306600352.dkr.ecr.us-east-1.amazonaws.com/planning-poker:""$BUILD_ID""'
+                    }
+                }
+        stage("Create an EKS Cluster") {
+            steps {
+                script {
+                    dir('terraform-poker/terraform-poker') {
+                        sh "terraform init"
+                        sh "terraform destroy -auto-approve"
+                    }
+                }
+            }
+        }
+        
+        stage("Deploy to EKS") {
+            steps {
+                script {
+                    dir('terraform-poker/terraform-poker') {
+                        sh "aws eks update-kubeconfig --name planning-poker-eks-cluster"
+                        sh "kubectl apply -f node-deployment.yaml"
+                        sh "kubectl apply -f node-service.yaml"
+                    }
+                }
+            }
+        }
+        
+    }
+}
