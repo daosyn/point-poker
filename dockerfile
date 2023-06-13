@@ -1,19 +1,19 @@
-FROM node:14-alpine
+FROM node:12.16.3-alpine3.9
 
-# Create app directory
-WORKDIR /app
+RUN mkdir -p /var/www/dockerize-nuxt/nuxt-app
+WORKDIR /var/www/dockerize-nuxt/nuxt-app
 
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
 COPY package*.json ./
-
 RUN npm install
-# If you are building your code for production
-# RUN npm ci --omit=dev
 
-# Bundle app source
-COPY . /app 
+COPY . .
 
-EXPOSE 8080
-CMD [ "node", "server.js" ]
+RUN npm run build
+
+EXPOSE 3000
+
+ENV NUXT_HOST=0.0.0.0
+
+ENV NUXT_PORT=3000
+
+CMD [ "npm", "start" ]
