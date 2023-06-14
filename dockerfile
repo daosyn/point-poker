@@ -1,4 +1,4 @@
-FROM node:14.5.0-alpine
+FROM node:14.17.0-alpine
 
 RUN mkdir -p /var/www/dockerize-nuxt/nuxt-app
 WORKDIR /var/www/dockerize-nuxt/nuxt-app
