@@ -1,173 +1,324 @@
 <script setup>
+import { ref, onMounted, onUpdated } from "vue";
+import {
+  Chart,
+  BarController,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+} from "chart.js";
 
-const selectedCard = ref('nothing')
+const room = useRoom();
+const user = useUser();
+const roomName = atob(useRoute().query.roomName);
 
-const cardsUp = ref(true)
+const messageLog = useMessageLog();
 
-// Each card has a number and a flag to denote if you should see the number or the back of the card (once a card has been selected you don't see any of the other numbers anymore)
-const cards = ref([
-    {
-        cardNumber: '1',
-        cardSideUp: true
-    },
-    {
-        cardNumber: '2',
-        cardSideUp: true
-    },
-    {
-        cardNumber: '3',
-        cardSideUp: true
-    },
-    {
-        cardNumber: '5',
-        cardSideUp: true
-    },
-    {
-        cardNumber: '8',
-        cardSideUp: true
-    },
-    {
-        cardNumber: '13',
-        cardSideUp: true
+const reveal = useReveal();
+const revealConfirmed = useRevealConfirmed();
+
+const selectedCard = useSelectedCard();
+
+// the chatterColor array holds Slalom's brand colors, and we use colorPicker to set a specific index later
+const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
+let colorPicker = 0;
+
+// each card has a number and a flag to denote if you should see the number or the back of the card
+const cards = ref([]);
+const message = ref("");
+
+// TODO: consider configuring
+const values = ["1", "2", "3", "5", "8"];
+
+onMounted(() => {
+  // connect user to room
+  user.value !== "" && roomName
+    ? connect(user.value, roomName)
+    : navigateTo("/");
+
+  values.forEach((cardValue, idx) =>
+    setTimeout(() => {
+      cards.value.push(cardValue);
+    }, idx * 500)
+  );
+});
+
+onUpdated(() => {
+  if (revealConfirmed.value) {
+    Chart.register(BarController, BarElement, CategoryScale, LinearScale);
+    const results = values.flatMap((value) => {
+      let count = 0;
+      room.value.forEach((user) => {
+        // user[1] is the user's estimate
+        if (user[1] === value) {
+          count++;
+        }
+      });
+      return count;
+    });
+    new Chart(document.getElementById("resultsChart"), {
+      type: "bar",
+      data: {
+        labels: values,
+        datasets: [
+          {
+            label: "# of Votes",
+            data: results,
+            borderWidth: 1,
+            backgroundColor: "#0C62FB",
+          },
+        ],
+      },
+      options: {
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+          },
+        },
+        ticks: {
+          stepSize: 1,
+        },
+      },
+    });
+  } else {
+    let chartStatus = Chart.getChart("resultsChart");
+    if (chartStatus != undefined) {
+      chartStatus.destroy();
     }
-])
+  }
+});
 
 // A computed array to change the 'cardSideUp' flag value for the cards the user *doesn't* pick
-const cardsWithSelected = computed(() => {
-    if (selectedCard.value != 'nothing') {
-        if (cardsUp.value) {
-            for (let card in cards.value) {
-                if (selectedCard.value != cards.value[card].cardNumber) {
-                    cards.value[card].cardSideUp = false
-                }
-            }
-        }
-    }
-    // create a new array so that Vue recognizes the change. It's not enough to just adjust the value
-    // NCB: see if there's a more efficient way of doing this? maybe with .match or something?
-    let shuffledCards = cards.value
-    return shuffledCards
-})
+// const cardsWithSelected = computed(() => {
+//   // if cards have been revealed, disallow user from selecting a card
+//   // we will not need this later
+//   // instead, switch card hand to a bar chart displaying distribution of votes
+//   if (revealConfirmed.value) {
+//     cards.value.forEach((card) => (card.cardSideUp = false));
 
-// failed (so far) attempt at not having the point numbers display immediately upon render
-const mounted = ref(false)
-onMounted(() => setTimeout(() => mounted.value = true, 2000))
+//     // for (let card in cards.value) {
+//     //   if (selectedCard.value != cards.value[card].cardValue) {
+//     //     cards.value[card].cardSideUp = false;
+//     //   }
+//     // }
+//   }
+//   return cards.value;
+// });
 
-// NCB: placeholder for users & their selections
-const players = ref([{ sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '2', name: 'Brandon Dao', card: '5' }, { sessionId: '3', name: 'Jordan Hare', card: '8' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }, { sessionId: '1', name: 'Nora Byrd', card: '5' }])
-
+const handleSendMessage = () => {
+  // every time someone sends a message, we iterate through the Slalom colors
+  colorPicker == 4 ? (colorPicker = 0) : (colorPicker += 1);
+  sendMessage(user.value, roomName, message.value, colorPicker);
+  message.value = "";
+};
+const handleSelectedCard = (cardNo) => {
+  selectedCard.value = cardNo;
+  // use sessionStorage for name and room
+  estimate(cardNo, user.value, roomName);
+};
+const goNextRound = (roomName) => {
+  resetState(roomName);
+};
 </script>
 
 <template>
-    <div class="container">
-        <v-layout>
-            <v-app-bar color="#0c62fb" :elevation="0">
-                <v-app-bar-title class="text-white">Point Planning Poker</v-app-bar-title>
-            </v-app-bar>
-       
-        <v-main>
-            <div class="row" id="pageTop">
-                <div class="col-12">
-                    <h1>You picked {{ selectedCard }}!</h1>
-                </div>
-            </div>
-            <div class="row">
-                <section id="cardTable">
-                    <v-table hover="true" class="rounded-xl" height="200px" fixedHeader="true">
-                        <thead>
-                            <tr class="font-weight-bold">
-                                <th class="text-left">
-                                    Name
-                                </th>
-                                <th class="text-left">
-                                    Point Estimate
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="person in players" :key="person.sessionId">
-                                <td>{{ person.name }}</td>
-                                <td>{{ person.card }}</td>
-                            </tr>
-                        </tbody>
-                    </v-table>
-                </section>
-            </div>
-            <div class="row">
-                <!-- NCB: note: this transition isn't working and is also the bane of my existence -->
-                <TransitionGroup tag="Card" name="cardShuffle" appear>
-                    <section id="myCards">
-                        <Card @pickedCard="(cardNo) => selectedCard = cardNo" @cardSide="(side) => {
-                            cardsUp = side.value
-                        }" v-for="card in cardsWithSelected" :key="card.cardNumber" :pointNumber="card.cardNumber"
-                            :cardSideUp="card.cardSideUp" />
-                    </section>
-                </TransitionGroup>
-            </div>
-        </v-main>
-    </v-layout>
+  <div class="row justify-content-center" id="pageTop">
+    <Story :header="roomName" />
+  </div>
+  <div class="pokerTable">
+    <div class="row" v-if="reveal">
+      <button
+        v-if="revealConfirmed"
+        class="tableButton"
+        @click="goNextRound(roomName)"
+      >
+        Next Round
+      </button>
+      <button v-else class="tableButton" @click="confirmReveal(roomName)">
+        Reveal
+      </button>
     </div>
+    <div class="row">
+      <span id="cardTable">
+        <TransitionGroup name="cardShuffle">
+          <span v-for="[user, estimate] in room" :key="user" class="tableCard">
+            <label>{{ user }}</label>
+            <Card
+              v-if="estimate"
+              :pointNumber="estimate"
+              :cardSideUp="revealConfirmed"
+              style="width: 100%"
+              :isMovable="false"
+              :isPicked="false"
+            />
+          </span>
+        </TransitionGroup>
+      </span>
+    </div>
+    <div class="row">
+      <section v-if="!revealConfirmed" id="myCards">
+        <TransitionGroup name="cardLayout">
+          <Card
+            @pickedCard="handleSelectedCard"
+            v-for="card in cards"
+            :key="card"
+            :pointNumber="card"
+            :cardSideUp="true"
+            :isMovable="selectedCard !== card"
+            :isPicked="selectedCard === card"
+          />
+        </TransitionGroup>
+      </section>
+      <section v-else id="analysis">
+        <div class="row justify-content-between">
+          <div id="chartContainer" class="col-6">
+            <canvas id="resultsChart"></canvas>
+          </div>
+          <div class="col-6">
+            <!-- NCB: need to make this responsive lol -->
+            <v-card id="chatterBox">
+              <v-card-text>
+                <div class="font-weight-bold ms-1 mb-2">Chatter</div>
+                <v-timeline density="compact" align="start">
+                  <v-timeline-item
+                    v-for="{ user, message, dotColor } in messageLog"
+                    :key="message"
+                    :dot-color="chatterColor[dotColor]"
+                    size="x-small"
+                  >
+                    <div class="mb-4">
+                      <div class="font-weight-normal">
+                        <strong>{{ user }}</strong>
+                      </div>
+                      <div>{{ message }}</div>
+                    </div>
+                  </v-timeline-item>
+                </v-timeline>
+              </v-card-text>
+            </v-card>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row">
+      <div id="messageInput">
+        <v-input title="Message Input">
+          <v-text-field
+            id="messageInputField"
+            v-model="message"
+            label="Leave a Message"
+            @keyup.enter="handleSendMessage"
+            size="50"
+          ></v-text-field>
+        </v-input>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-h1 {
-    font-family: 'Montserrat';
-    width: 100%;
+#messageInput {
+  display: block;
+  width: 100%;
+}
+.messageBox {
+  display: block;
+  width: 100%;
+}
+
+h2 {
+  font-family: "Montserrat";
+  width: 100%;
+}
+
+ul {
+  list-style-type: none;
 }
 
 #pageTop {
-    margin-top: 3%;
+  margin-top: 3%;
 }
 
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+.tableButton {
+  color: white;
+  background-color: #0c62fb;
+  width: 200px;
+  border-radius: 5px;
+  animation: glow 1s infinite alternate;
 }
 
-thead {
-    font-family: 'Montserrat';
-    font-size: 1.25em;
+@keyframes glow {
+  from {
+    box-shadow: 0 0 10px -10px #1be1f2;
+  }
+
+  to {
+    box-shadow: 0 0 10px 10px #1be1f2;
+  }
 }
 
-/* NCB: below seems to be getting duplicated in the compiled css - should probably be refactored */
-th.text-left:deep {
-    font-weight: 600 !important;
+#cardTable {
+  display: inline-flex;
 }
 
-/* NCB: also getting deprecated message about the above use of deep, so attempted to refactor, but haven't been able to get the suggested fix to work yet (below) */
-/* th:deep(.text-left) {
-    font-weight: 600 !important;
-} */
-
-/* NCB: man I really just want the headers to be extra bold, is that too much to ask ?! */
-
-tbody tr {
-    font-family: 'Montserrat';
+.pokerTable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-tbody {
-    border: 0 1 grey !important;
+.tableCard {
+  width: 100px;
 }
 
-.cardShuffle-enter-from {
-    opacity: 0;
+.cardShuffle-enter-active,
+.cardShuffle-leave-active {
+  transition: all 1s ease;
 }
 
-.cardShuffle-enter-to {
-    opacity: 1;
+.cardShuffle-enter-from,
+.cardShuffle-leave-to {
+  transform: translateY(150px);
 }
-
-
 
 #myCards {
-    margin-top: 25%;
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+  margin-top: 15%;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-bottom: 10%;
 
-    @media screen and (max-width: 780px) {
-        flex-wrap: wrap;
-    }
+  @media screen and (max-width: 780px) {
+    flex-wrap: wrap;
+  }
+}
+
+/* NCB: need to make accessible/focus-able */
+#chatterBox {
+  height: 30vh;
+  width: 30vh;
+  overflow: auto;
+}
+
+#analysis {
+  margin-top: 2%;
+  margin-bottom: 2%;
+}
+
+#chartContainer {
+  height: 30vh;
+}
+
+.cardLayout-enter-active {
+  transition: all 3s ease;
+}
+.cardLayout-enter-from {
+  opacity: 0;
+  transform: translateX(150px);
+}
+.cardLayout-enter-to {
+  opacity: 1;
 }
 </style>
