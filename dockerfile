@@ -1,10 +1,11 @@
-FROM node:14.17.0
+FROM node:14.5.0-alpine
 
 RUN mkdir -p /var/www/dockerize-nuxt/nuxt-app
 WORKDIR /var/www/dockerize-nuxt/nuxt-app
 
 COPY package*.json ./
 RUN npm install -g npm@latest
+RUN npm install nuxt
 
 COPY . .
 
