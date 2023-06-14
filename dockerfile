@@ -6,6 +6,10 @@ WORKDIR /var/www/dockerize-nuxt/nuxt-app
 COPY package*.json ./
 RUN npm install -g npm@latest
 RUN npm install nuxt
+RUN npm list vue
+RUN npm install vue@latest
+RUN npm install
+RUN npm cache clean --force
 
 COPY . .
 
