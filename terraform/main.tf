@@ -18,7 +18,7 @@ resource "random_string" "suffix" {
 
 module "vpc" {
   source  = "terraform-aws-modules/vpc/aws"
-  version = "3.19.0"
+  version = "3.19.1"
 
   name = "education-vpc"
 
