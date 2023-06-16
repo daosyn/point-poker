@@ -45,6 +45,7 @@ onMounted(() => {
 
 onUpdated(() => {
   if (revealConfirmed.value) {
+    let delayed;
     Chart.register(BarController, BarElement, CategoryScale, LinearScale);
     const results = values.flatMap((value) => {
       let count = 0;
@@ -66,6 +67,11 @@ onUpdated(() => {
             data: results,
             borderWidth: 1,
             backgroundColor: "#0C62FB",
+            animation: {
+              y: {
+                duration: 1000,
+              },
+            },
           },
         ],
       },
@@ -126,38 +132,53 @@ const goNextRound = (roomName) => {
   <div class="row justify-content-center" id="pageTop">
     <Story :header="roomName" />
   </div>
-  <div class="pokerTable">
-    <div class="row" v-if="reveal">
-      <button
-        v-if="revealConfirmed"
-        class="tableButton"
-        @click="goNextRound(roomName)"
-      >
-        Next Round
-      </button>
-      <button v-else class="tableButton" @click="confirmReveal(roomName)">
-        Reveal
-      </button>
+  <div id="cardSection">
+    <div id="pokerTable">
+      <div class="row" v-if="reveal">
+        <v-btn
+          rounded="xl"
+          v-if="revealConfirmed"
+          class="tableButton"
+          @click="goNextRound(roomName)"
+        >
+          Next Round
+        </v-btn>
+        <v-btn
+          rounded="xl"
+          v-else
+          class="tableButton"
+          @click="confirmReveal(roomName)"
+        >
+          Reveal
+        </v-btn>
+      </div>
+      <div class="row justify-content-center">
+        <div class="col-10" id="cardTable">
+          <TransitionGroup name="cardShuffle">
+            <span
+              v-for="[user, estimate] in room"
+              :key="user"
+              class="tableCard"
+            >
+              <span class="userName"
+                ><label>{{ user }}</label></span
+              >
+              <MiniCard
+                v-if="estimate"
+                :pointNumber="estimate"
+                :cardSideUp="revealConfirmed"
+                :isMovable="false"
+                :isPicked="false"
+              />
+            </span>
+          </TransitionGroup>
+        </div>
+      </div>
     </div>
-    <div class="row">
-      <span id="cardTable">
-        <TransitionGroup name="cardShuffle">
-          <span v-for="[user, estimate] in room" :key="user" class="tableCard">
-            <label>{{ user }}</label>
-            <Card
-              v-if="estimate"
-              :pointNumber="estimate"
-              :cardSideUp="revealConfirmed"
-              style="width: 100%"
-              :isMovable="false"
-              :isPicked="false"
-            />
-          </span>
-        </TransitionGroup>
-      </span>
-    </div>
-    <div class="row">
-      <section v-if="!revealConfirmed" id="myCards">
+
+    <!-- <div class="row"> -->
+    <div v-if="!revealConfirmed" class="row">
+      <div id="myCards">
         <TransitionGroup name="cardLayout">
           <Card
             @pickedCard="handleSelectedCard"
@@ -169,11 +190,18 @@ const goNextRound = (roomName) => {
             :isPicked="selectedCard === card"
           />
         </TransitionGroup>
-      </section>
-      <section v-else id="analysis">
+      </div>
+    </div>
+
+    <div class="row" v-else>
+      <div id="analysis">
         <div class="row justify-content-between">
           <div id="chartContainer" class="col-6">
-            <canvas id="resultsChart"></canvas>
+            <canvas
+              id="resultsChart"
+              aria-label="Point Distribution Chart"
+              role="img"
+            ></canvas>
           </div>
           <div class="col-6">
             <!-- NCB: need to make this responsive lol -->
@@ -199,10 +227,11 @@ const goNextRound = (roomName) => {
             </v-card>
           </div>
         </div>
-      </section>
+      </div>
     </div>
+    <!-- </div> -->
 
-    <div class="row">
+    <div class="row" v-if="!revealConfirmed">
       <div id="messageInput">
         <v-input title="Message Input">
           <v-text-field
@@ -222,7 +251,9 @@ const goNextRound = (roomName) => {
 #messageInput {
   display: block;
   width: 100%;
+  font-family: Montserrat;
 }
+
 .messageBox {
   display: block;
   width: 100%;
@@ -238,39 +269,42 @@ ul {
 }
 
 #pageTop {
-  margin-top: 3%;
+  margin-top: 1%;
 }
 
 .tableButton {
   color: white;
   background-color: #0c62fb;
   width: 200px;
-  border-radius: 5px;
   animation: glow 1s infinite alternate;
+  margin-bottom: 4%;
+  font-weight: bold;
 }
 
 @keyframes glow {
   from {
-    box-shadow: 0 0 10px -10px #1be1f2;
+    box-shadow: 0 0 10px -10px #1be0f27a;
   }
 
   to {
-    box-shadow: 0 0 10px 10px #1be1f2;
+    box-shadow: 0 0 10px 10px #1be0f27a;
   }
 }
 
 #cardTable {
-  display: inline-flex;
+  display: flex;
+  column-gap: 2%;
 }
 
-.pokerTable {
+#cardSection {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .tableCard {
-  width: 100px;
+  width: 90px;
+  text-align: center;
 }
 
 .cardShuffle-enter-active,
@@ -288,11 +322,13 @@ ul {
   display: flex;
   flex-direction: row;
   justify-content: center;
-  margin-bottom: 10%;
+  margin-bottom: 5%;
 
   @media screen and (max-width: 780px) {
     flex-wrap: wrap;
   }
+
+  position: relative;
 }
 
 /* NCB: need to make accessible/focus-able */
@@ -303,22 +339,38 @@ ul {
 }
 
 #analysis {
-  margin-top: 2%;
+  margin-top: 6%;
   margin-bottom: 2%;
 }
 
 #chartContainer {
   height: 30vh;
+  border-radius: 5px;
+  box-shadow: 0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 3px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.12));
 }
 
 .cardLayout-enter-active {
   transition: all 3s ease;
 }
+
 .cardLayout-enter-from {
   opacity: 0;
   transform: translateX(150px);
 }
+
 .cardLayout-enter-to {
   opacity: 1;
+}
+
+.userName {
+  text-align: center;
+  font-family: "Montserrat";
+}
+
+#pokerTable {
+  min-height: 15vh;
+  position: relative;
 }
 </style>

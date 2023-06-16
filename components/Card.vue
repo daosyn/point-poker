@@ -29,15 +29,12 @@ const pickCard = () => {
 
 <template>
   <button
-    v-if="props.cardSideUp"
     @click="pickCard"
     class="pokerCard"
     :class="{ movableCard: props.isMovable, pickedCard: props.isPicked }"
   >
     {{ props.pointNumber }}
   </button>
-  <!-- NCB: need to disable the faceDownCard button so it's not confusing for accessibility purposes -->
-  <button v-else class="pokerCard faceDownCard">S</button>
 </template>
 
 <style>
@@ -64,16 +61,7 @@ const pickCard = () => {
   display: flex;
   justify-content: center;
   mask-image: linear-gradient(#fff 0 0);
-}
-
-.faceDownCard {
-  background-image: url("../assets/images/multiColorPath.svg");
-  background-position: center;
-  background-color: #0c62fb;
-  min-width: 30%;
-}
-#cardS {
-  display: hidden;
+  background-color: #ffffff;
 }
 
 /* only move the cards if user hasn't selected one yet */

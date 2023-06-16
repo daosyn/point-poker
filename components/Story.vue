@@ -33,7 +33,7 @@ const addStory = () => {
           </div>
         </div>
         <div v-else class="storyInfo extraTop">
-          <!-- NCB: probably need some kind of character limit -->
+          <!-- NCB: probably want some kind of character limit -->
           <div class="storyInput">
             <h5><b>Story: </b>{{ storyTitle }}</h5>
           </div>
@@ -47,8 +47,8 @@ const addStory = () => {
 .roomInfo {
   width: 100%;
   font-family: "Montserrat";
-  margin-bottom: 7%;
-  padding: 3% 3% 1% 3%;
+  margin-bottom: 3%;
+  padding: 2% 3% 1% 3%;
   border: 5px solid transparent;
   border-image: url("../assets/images/Slalom_Color_Bar.png") 20 stretch;
   border-radius: 15px;
@@ -79,7 +79,7 @@ h4 {
 }
 
 .extraTop {
-  margin-top: 2%;
+  margin-top: 1%;
 }
 
 v-btn {
