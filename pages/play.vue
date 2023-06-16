@@ -21,7 +21,7 @@ const selectedCard = useSelectedCard();
 
 // the chatterColor array holds Slalom's brand colors, and we use colorPicker to set a specific index later
 const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
-let colorPicker = 0;
+const colorPicker = useColorPicker();
 
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
@@ -114,8 +114,10 @@ onUpdated(() => {
 
 const handleSendMessage = () => {
   // every time someone sends a message, we iterate through the Slalom colors
-  colorPicker == 4 ? (colorPicker = 0) : (colorPicker += 1);
-  sendMessage(user.value, roomName, message.value, colorPicker);
+  let color = colorPicker.value;
+  colorPicker.value == 4 ? (color = 0) : (color += 1);
+  sendColorNumber(roomName, color);
+  sendMessage(user.value, roomName, message.value, color);
   message.value = "";
 };
 const handleSelectedCard = (cardNo) => {

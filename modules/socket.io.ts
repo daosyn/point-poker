@@ -46,6 +46,10 @@ export default (_: any, nuxt: any) => {
         io.to(roomName).emit("update-message-log", messages[roomName]);
       });
 
+      socket.on("send-color-number", (roomName, colorNumber) => {
+        io.to(roomName).emit("update-color-picker", colorNumber);
+      });
+
       const hasNulls = (map: Map<string, number>) => {
         for (let [_k, v] of map) {
           if (v === null) {

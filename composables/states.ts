@@ -12,3 +12,5 @@ export const useSelectedCard = () => useState<string>("selectedCard", () => "");
 
 export const useStoryTitle = () => useState<string>("storyTitle", () => "");
 export const useEnterStory = () => useState<boolean>("enterStory", () => true);
+
+export const useColorPicker = () => useState<number>("colorPicker", () => 0);
