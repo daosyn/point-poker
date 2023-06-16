@@ -21,7 +21,9 @@
         <v-app-bar-nav-icon></v-app-bar-nav-icon>
       </v-app-bar>
       <v-main>
-        <slot />
+        <v-container>
+          <slot />
+        </v-container>
       </v-main>
       <v-footer class="d-flex justify-center" :app="true">
         <img
