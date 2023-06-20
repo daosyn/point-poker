@@ -132,7 +132,7 @@ const goNextRound = (roomName) => {
 
 <template>
   <div class="row justify-content-center" id="pageTop">
-    <Story :header="roomName" />
+    <Story :room="roomName" />
   </div>
   <div id="cardSection">
     <div id="pokerTable">

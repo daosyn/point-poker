@@ -22,6 +22,12 @@ export function connect(user: string, roomToJoin: string) {
   socket.on("update-color-picker", (color) => {
     colorPicker.value = color;
   });
+  socket.on("update-story", (story) => {
+    storyTitle.value = story;
+  });
+  socket.on("update-enter-story", (storyBoolean) => {
+    enterStory.value = storyBoolean;
+  });
   socket.on("reveal", () => {
     reveal.value = true;
   });
@@ -39,6 +45,14 @@ export function connect(user: string, roomToJoin: string) {
 
 export function sendColorNumber(roomName: string, colorNumber: number) {
   socket.emit("send-color-number", roomName, colorNumber);
+}
+
+export function sendStory(roomName: string, story: string) {
+  socket.emit("send-story", roomName, story);
+}
+
+export function sendEnterStory(roomName: string, storyBoolean: boolean) {
+  socket.emit("send-enter-story", roomName, storyBoolean);
 }
 
 export function sendMessage(

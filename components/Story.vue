@@ -1,11 +1,16 @@
 <script setup>
 const props = defineProps({
-  header: String,
+  room: String,
 });
+
 const storyTitle = useStoryTitle();
 const enterStory = useEnterStory();
+
 const addStory = () => {
   enterStory.value = false;
+  // send the new story name & the story display flag (used in v-if below) to the room via connect.ts/sociket.io.ts
+  sendStory(props.room, storyTitle.value);
+  sendEnterStory(props.room, enterStory.value);
 };
 </script>
 
@@ -13,7 +18,7 @@ const addStory = () => {
   <div class="col-md-8 col-sm-12 align-self-center">
     <div class="roomInfo">
       <div class="row">
-        <h4><b>Room Name:</b> {{ header }}</h4>
+        <h4><b>Room Name:</b> {{ room }}</h4>
       </div>
       <div class="row">
         <div v-if="enterStory" class="storyInfo">
@@ -33,7 +38,6 @@ const addStory = () => {
           </div>
         </div>
         <div v-else class="storyInfo extraTop">
-          <!-- NCB: probably want some kind of character limit -->
           <div class="storyInput">
             <h5><b>Story: </b>{{ storyTitle }}</h5>
           </div>
