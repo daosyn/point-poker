@@ -15,7 +15,7 @@ const addStory = () => {
 </script>
 
 <template>
-  <div class="col-md-8 col-sm-12 align-self-center">
+  <div class="col-md-10 col-sm-12 align-self-center">
     <div class="roomInfo">
       <div class="row">
         <h4><b>Room Name:</b> {{ room }}</h4>
@@ -34,10 +34,10 @@ const addStory = () => {
             </v-input>
           </div>
           <div class="storyButton">
-            <v-btn rounded="xl" block @click="addStory">Submit</v-btn>
+            <v-btn block @click="addStory">Submit</v-btn>
           </div>
         </div>
-        <div v-else class="storyInfo extraTop">
+        <div v-else class="storyInfo extraPadding">
           <div class="storyInput">
             <h5><b>Story: </b>{{ storyTitle }}</h5>
           </div>
@@ -52,7 +52,7 @@ const addStory = () => {
   width: 100%;
   font-family: "Montserrat";
   margin-bottom: 3%;
-  padding: 2% 3% 1% 3%;
+  padding: 2% 3% 0% 3%;
   border: 5px solid transparent;
   border-image: url("../assets/images/Slalom_Color_Bar.png") 20 stretch;
   border-radius: 15px;
@@ -73,6 +73,10 @@ h4 {
   text-align: center;
 }
 
+h5 {
+  margin-bottom: 2%;
+}
+
 #storyTitle {
   display: flex;
   flex: 0 1 auto;
@@ -82,8 +86,8 @@ h4 {
   padding: 2% 2% 0% 2%;
 }
 
-.extraTop {
-  margin-top: 1%;
+.extraPadding {
+  padding-bottom: 1%;
 }
 
 v-btn {

@@ -8,20 +8,18 @@ import {
   LinearScale,
 } from "chart.js";
 
+// variables from shared state
 const room = useRoom();
 const user = useUser();
 const roomName = atob(useRoute().query.roomName);
-
 const messageLog = useMessageLog();
-
 const reveal = useReveal();
 const revealConfirmed = useRevealConfirmed();
-
 const selectedCard = useSelectedCard();
-
-// the chatterColor array holds Slalom's brand colors, and we use colorPicker to set a specific index later
-const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
 const colorPicker = useColorPicker();
+
+// the chatterColor array holds Slalom's brand colors, and we use the colorPicker variable above set a specific index later
+const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
 
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
@@ -76,7 +74,8 @@ onUpdated(() => {
         ],
       },
       options: {
-        maintainAspectRatio: false,
+        maintainAspectRatio: true,
+        apectRatio: 1 | 1,
         scales: {
           y: {
             beginAtZero: true,
@@ -134,20 +133,12 @@ const goNextRound = (roomName) => {
   <div class="row justify-content-center" id="pageTop">
     <Story :room="roomName" />
   </div>
-  <div id="cardSection">
+  <!-- There's one section of the template for before the cards have been revealed, i.e. when revealConfirmed is false, where the user has a hand of cards & facedown cards are displayed. The other section is for after the cards have been revealed and the analysis chart and chatter is displayed. -->
+  <div v-if="!revealConfirmed" id="cardSection">
     <div id="pokerTable">
-      <div class="row" v-if="reveal">
+      <div class="row justify-content-center" v-if="reveal">
         <v-btn
           rounded="xl"
-          v-if="revealConfirmed"
-          class="tableButton"
-          @click="goNextRound(roomName)"
-        >
-          Next Round
-        </v-btn>
-        <v-btn
-          rounded="xl"
-          v-else
           class="tableButton"
           @click="confirmReveal(roomName)"
         >
@@ -178,8 +169,7 @@ const goNextRound = (roomName) => {
       </div>
     </div>
 
-    <!-- <div class="row"> -->
-    <div v-if="!revealConfirmed" class="row">
+    <div class="row">
       <div id="myCards">
         <TransitionGroup name="cardLayout">
           <Card
@@ -195,45 +185,7 @@ const goNextRound = (roomName) => {
       </div>
     </div>
 
-    <div class="row" v-else>
-      <div id="analysis">
-        <div class="row justify-content-between">
-          <div id="chartContainer" class="col-6">
-            <canvas
-              id="resultsChart"
-              aria-label="Point Distribution Chart"
-              role="img"
-            ></canvas>
-          </div>
-          <div class="col-6">
-            <!-- NCB: need to make this responsive lol -->
-            <v-card id="chatterBox">
-              <v-card-text>
-                <div class="font-weight-bold ms-1 mb-2">Chatter</div>
-                <v-timeline density="compact" align="start">
-                  <v-timeline-item
-                    v-for="{ user, message, dotColor } in messageLog"
-                    :key="message"
-                    :dot-color="chatterColor[dotColor]"
-                    size="x-small"
-                  >
-                    <div class="mb-4">
-                      <div class="font-weight-normal">
-                        <strong>{{ user }}</strong>
-                      </div>
-                      <div>{{ message }}</div>
-                    </div>
-                  </v-timeline-item>
-                </v-timeline>
-              </v-card-text>
-            </v-card>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- </div> -->
-
-    <div class="row" v-if="!revealConfirmed">
+    <div class="row">
       <div id="messageInput">
         <v-input title="Message Input">
           <v-text-field
@@ -247,23 +199,94 @@ const goNextRound = (roomName) => {
       </div>
     </div>
   </div>
+  <div v-if="revealConfirmed" class="col-10" id="revealConfirmed">
+    <div id="resultsSection">
+      <div id="pokerTable">
+        <div class="row justify-content-center">
+          <v-btn
+            rounded="xl"
+            class="tableButton"
+            @click="goNextRound(roomName)"
+          >
+            Next Round
+          </v-btn>
+        </div>
+        <div class="row justify-content-center">
+          <div id="cardTable">
+            <TransitionGroup name="cardShuffle">
+              <span
+                v-for="[user, estimate] in room"
+                :key="user"
+                class="tableCard"
+              >
+                <span class="userName"
+                  ><label>{{ user }}</label></span
+                >
+                <MiniCard
+                  v-if="estimate"
+                  :pointNumber="estimate"
+                  :cardSideUp="revealConfirmed"
+                  :isMovable="false"
+                  :isPicked="false"
+                />
+              </span>
+            </TransitionGroup>
+          </div>
+        </div>
+      </div>
+
+      <div class="row justify-content-center" id="chartContainer">
+        <canvas
+          id="resultsChart"
+          aria-label="Point Distribution Chart"
+          role="img"
+        ></canvas>
+      </div>
+    </div>
+    <div id="chatterSection">
+      <v-card id="chatterBox">
+        <v-card-text>
+          <div class="font-weight-bold ms-1 mb-2">
+            <h6>Chatter</h6>
+          </div>
+          <v-timeline v-if="messageLog" density="compact" align="start">
+            <v-timeline-item
+              v-for="{ user, message, dotColor } in messageLog"
+              :key="message"
+              :dot-color="chatterColor[dotColor]"
+              size="x-small"
+            >
+              <div class="mb-4">
+                <div class="font-weight-normal">
+                  <strong>{{ user }}</strong>
+                </div>
+                <div class="font-weight-normal">
+                  <p class="messageContent">
+                    {{ message }}
+                  </p>
+                </div>
+              </div>
+            </v-timeline-item>
+          </v-timeline>
+          <p v-else>No Comments Yet!</p>
+        </v-card-text>
+      </v-card>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-#messageInput {
-  display: block;
-  width: 100%;
-  font-family: Montserrat;
-}
-
-.messageBox {
-  display: block;
-  width: 100%;
-}
+/* misc styles */
 
 h2 {
-  font-family: "Montserrat";
+  font-family: Montserrat;
   width: 100%;
+}
+
+h6 {
+  text-align: center;
+  font-family: Montserrat;
+  font-weight: 600;
 }
 
 ul {
@@ -279,7 +302,7 @@ ul {
   background-color: #0c62fb;
   width: 200px;
   animation: glow 1s infinite alternate;
-  margin-bottom: 4%;
+  margin-bottom: 2%;
   font-weight: bold;
 }
 
@@ -296,6 +319,7 @@ ul {
 #cardTable {
   display: flex;
   column-gap: 2%;
+  justify-content: center;
 }
 
 #cardSection {
@@ -308,6 +332,8 @@ ul {
   width: 90px;
   text-align: center;
 }
+
+/* animations for mini cards */
 
 .cardShuffle-enter-active,
 .cardShuffle-leave-active {
@@ -333,25 +359,7 @@ ul {
   position: relative;
 }
 
-/* NCB: need to make accessible/focus-able */
-#chatterBox {
-  height: 30vh;
-  width: 30vh;
-  overflow: auto;
-}
-
-#analysis {
-  margin-top: 6%;
-  margin-bottom: 2%;
-}
-
-#chartContainer {
-  height: 30vh;
-  border-radius: 5px;
-  box-shadow: 0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
-    0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
-    0px 1px 3px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.12));
-}
+/* larger card animations */
 
 .cardLayout-enter-active {
   transition: all 3s ease;
@@ -371,8 +379,79 @@ ul {
   font-family: "Montserrat";
 }
 
+#analysis {
+  margin-top: 6%;
+  margin-bottom: 2%;
+}
+
 #pokerTable {
-  min-height: 15vh;
-  position: relative;
+  height: 50%;
+}
+
+#resultsSection {
+  width: 70%;
+  max-height: 60vh;
+  border-radius: 5px;
+  padding-top: 1%;
+  box-shadow: 0px 2px 1px -1px var(--v-shadow-key-umbra-opacity, rgba(0, 0, 0, 0.2)),
+    0px 1px 1px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.14)),
+    0px 1px 3px 0px var(--v-shadow-key-penumbra-opacity, rgba(0, 0, 0, 0.12));
+  margin-right: 1%;
+}
+
+#chatterSection {
+  width: 30%;
+  height: 60vh;
+}
+
+#chatterBox {
+  height: 60vh;
+  /* width: 100%; */
+  overflow: auto;
+}
+
+.messageContent {
+  display: flex;
+  flex-wrap: wrap;
+  word-break: break-word;
+}
+
+#revealConfirmed {
+  margin: auto;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+#chartContainer {
+  height: 50%;
+}
+
+/* message input box styles */
+
+#messageInput {
+  display: block;
+  width: 100%;
+  font-family: Montserrat;
+}
+
+.messageBox {
+  display: block;
+  width: 100%;
+}
+
+/* additional media queries */
+
+@media screen and (max-width: 576px) {
+  #revealConfirmed {
+    flex-direction: column;
+    row-gap: 2%;
+  }
+
+  #resultsSection,
+  #chatterSection {
+    width: 100%;
+    margin-top: 2%;
+  }
 }
 </style>
