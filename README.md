@@ -80,7 +80,7 @@ Currently the branch has an OAuth2 flow that is kicked off when a user selects "
 
 Setting up the environment:
 
-- A .env file containing the variables NUXT_JIRA_CLIENTID and NUXT_JIRA_CLIENTSECRET, whose values can be found in the [Atlassian Developer Console](https://developer.atlassian.com) in the Settings section of the point-planning-poker-integration application
+- For developing locally you'll need an .env file containing the variables NUXT_JIRA_CLIENTID and NUXT_JIRA_CLIENTSECRET, whose values can be found in the [Atlassian Developer Console](https://developer.atlassian.com) in the Settings section of the point-planning-poker-integration application
 
 Useful resources:
 
@@ -92,3 +92,4 @@ Important to dos that I didn't get around to before leaving the bench:
 
 - Revoking that access token...
 - Error handling for the API calls
+- Incorporating the environment variables into the actual deployment/production environment
