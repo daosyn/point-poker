@@ -70,3 +70,25 @@ After doing stuff, the server will emit an event to all users within a specified
 This is the client code.
 The `connect` function uses Nuxt composables to update values that are used for the game logic in `play.vue`, which are set via listeners that do stuff when they are triggered by an emitted event from the server.
 Contrary to the verbiage, `const socket = io();` is actually what establishes the client-server connection; `connect` merely has all the extra logic to set up the user inside a "room" and initializes all the listeners.
+
+## Jira Integration
+
+The branch feature/PPC-52 contains the beginnings of what a Jira API integration could look like.
+On the branch, I (Nora Byrd, nora.byrd@slalom.com) have left comments on my progress and also highlighted important parts of the code, and I've tagged these comments with "NCB" for easy searching.
+
+Currently the branch has an OAuth2 flow that is kicked off when a user selects "Use Jira backlog" in the Host modal from the landing page. I've built an access API in server/API to handle exhanging a Jira authorization code for an access token, and a backlog API to handle calling the board API for issues in the backlog as a proof of concept.
+
+Setting up the environment:
+
+- A .env file containing the variables NUXT_JIRA_CLIENTID and NUXT_JIRA_CLIENTSECRET, whose values can be found in the [Atlassian Developer Console](https://developer.atlassian.com) in the Settings section of the point-planning-poker-integration application
+
+Useful resources:
+
+- Jira Software Cloud's [OAuth2 Reference](https://developer.atlassian.com/cloud/jira/software/oauth-2-3lo-apps/)
+- [Jira Board REST API](https://developer.atlassian.com/cloud/jira/software/rest/api-group-board/#api-group-board)
+- [Jira Scopes for OAuth2 Apps](https://developer.atlassian.com/cloud/jira/software/scopes-for-oauth-2-3LO-and-forge-apps/)
+
+Important to dos that I didn't get around to before leaving the bench:
+
+- Revoking that access token...
+- Error handling for the API calls
