@@ -74,7 +74,7 @@ Contrary to the verbiage, `const socket = io();` is actually what establishes th
 ## Jira Integration
 
 The branch feature/PPC-52 contains the beginnings of what a Jira API integration could look like.
-On the branch, I (Nora Byrd, nora.byrd@slalom.com) have left comments on my progress and also highlighted important parts of the code, and I've tagged these comments with "NCB" for easy searching.
+On the branch, I (Nora Byrd, nora.byrd@slalom.com) have left comments on my progress and also highlighted important parts of the code, and I've tagged these comments with `NCB` for easy searching.
 
 Currently the branch has an OAuth2 flow that is kicked off when a user selects "Use Jira backlog" in the Host modal from the landing page. I've built an access API in server/API to handle exhanging a Jira authorization code for an access token, and a backlog API to handle calling the board API for issues in the backlog as a proof of concept.
 
