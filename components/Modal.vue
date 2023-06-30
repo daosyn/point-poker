@@ -1,4 +1,5 @@
 <script>
+import Navbar from ".Dropdown/Navbar";
 export default {
   data() {
     return {
@@ -15,6 +16,11 @@ export default {
       const user = useUser();
       user.value = this.nameValue;
       await navigateTo(`/play?roomName=${btoa(this.roomValue)}`);
+    },
+  },
+  components: {
+    components: {
+      Navbar,
     },
   },
 };
@@ -37,6 +43,11 @@ export default {
             v-model="roomValue"
           />
         </slot>
+
+        <div>
+          <Navbar />
+        </div>
+
         <div class="modal-your-name">
           What is your name?
           <input
@@ -153,7 +164,7 @@ export default {
   flex-direction: column;
   align-items: center;
   row-gap: 50px;
-  bottom: 40%;
+  bottom: 50%;
   width: 100%;
 }
 
