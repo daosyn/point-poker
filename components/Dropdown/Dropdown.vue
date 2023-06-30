@@ -13,7 +13,7 @@
 
 <script>
 export default {
-  name: "dropdown",
+  name: "Dropdown",
   props: ["title", "items"],
 
   data() {

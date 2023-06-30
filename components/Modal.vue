@@ -19,9 +19,7 @@ export default {
     },
   },
   components: {
-    components: {
-      Navbar,
-    },
+    Navbar,
   },
 };
 </script>

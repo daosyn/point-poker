@@ -6,9 +6,8 @@
 
 <script>
 import Dropdown from "./Dropdown.vue";
-import Modal from "../Modal.vue";
 export default {
-  name: "navbar",
+  name: "Navbar",
   components: {
     Dropdown,
   },
