@@ -1,5 +1,5 @@
 <script>
-import Navbar from ".Dropdown/Navbar";
+import Navbar from "./Dropdown/Navbar.vue";
 export default {
   data() {
     return {
