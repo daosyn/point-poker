@@ -32,5 +32,7 @@ export default {
   width: 100%;
   bottom: 1000%;
   border: 2px solid #0c62fb;
+  border-radius: 4px;
+  background-color: antiquewhite;
 }
 </style>
