@@ -1,6 +1,6 @@
 <template>
   <v-layout>
-    <div class="container">
+    <v-container class="container">
       <!-- NCB: need to play around with the app bar positioning, definitely hacking it at the moment -->
       <v-app-bar
         color="#0c62fb"
@@ -17,7 +17,6 @@
         <v-app-bar-title id="headerTitle" class="text-white">
           Point Planning Poker
         </v-app-bar-title>
-
         <v-app-bar-nav-icon></v-app-bar-nav-icon>
       </v-app-bar>
       <v-main>
@@ -25,25 +24,29 @@
           <slot />
         </v-container>
       </v-main>
-      <v-footer class="d-flex justify-center" :app="true">
-        <img
-          id="footer"
-          src="../assets/images/slalom_Color_Bar.png"
-          alt="Slalom Color Bar"
-        />
-      </v-footer>
-    </div>
+    </v-container>
+    <v-footer class="d-flex justify-center" :app="true">
+      <img
+        id="footer"
+        src="../assets/images/slalom_Color_Bar.png"
+        alt="Slalom Color Bar"
+      />
+    </v-footer>
   </v-layout>
 </template>
 
 <style scoped>
 #footer {
+  position: fixed;
   width: 100%;
+  bottom: 0px;
+  right: 0%;
 }
 
 #headerImage {
-  width: 10%;
+  width: 12%;
   margin-left: 4%;
+  height: 80%;
 }
 
 #headerTitle {
@@ -51,7 +54,13 @@
   font-family: SlalomSans-Black;
   font-size: 1.75em;
   line-height: unset;
-  /* NCB: below is a hack but it was not centered before and it was DRIVING ME CRAZY */
-  margin-left: -10%;
+  left: 39%;
+  display: flex;
+  margin: auto;
+  position: fixed;
+}
+
+#container {
+  max-width: 100%;
 }
 </style>

@@ -1,13 +1,14 @@
 <script>
 import Navbar from "./Dropdown/Navbar.vue";
+import store from "./store.js";
 export default {
   data() {
     return {
-      roomValue: "",
-      nameValue: "",
+      testroom: store.getRoom(),
     };
   },
   name: "Modal",
+
   methods: {
     close() {
       this.$emit("close");
@@ -16,6 +17,11 @@ export default {
       const user = useUser();
       user.value = this.nameValue;
       await navigateTo(`/play?roomName=${btoa(this.roomValue)}`);
+
+      //capture room name and link
+      const room = { title: this.roomValue, nameInput: this.nameValue };
+      //store it in separate file
+      store.addRoom(room);
     },
   },
   components: {
@@ -43,7 +49,7 @@ export default {
         </slot>
 
         <div>
-          <Navbar />
+          <Navbar :testroom="testroom"></Navbar>
         </div>
 
         <div class="modal-your-name">

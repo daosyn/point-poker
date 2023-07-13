@@ -3,34 +3,29 @@
     <Dropdown title="Pick a room" :items="rooms" />
   </nav>
 </template>
-
 <script>
 import Dropdown from "./Dropdown.vue";
 export default {
   name: "Navbar",
+  props: ["testroom"],
   components: {
     Dropdown,
   },
   data() {
     return {
-      rooms: [
-        {
-          title: "room1",
-          link: "#",
-        },
-      ],
+      rooms: this.testroom,
     };
   },
 };
 </script>
-
 <style scoped>
 .dropdown {
   position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   width: 100%;
-  bottom: 1000%;
+  bottom: 400%;
   border: 2px solid #0c62fb;
   border-radius: 4px;
   background-color: antiquewhite;

@@ -5,7 +5,9 @@
     </a>
     <div class="sub-menu" v-if="isOpen">
       <div v-for="(item, i) in items" :key="i" class="menu-item">
-        <a :href="item.link">{{ item.title }}</a>
+        <a href="#" @click="goToPage(item.title, item.nameInput)">{{
+          item.title
+        }}</a>
       </div>
     </div>
   </div>
@@ -15,6 +17,15 @@
 export default {
   name: "Dropdown",
   props: ["title", "items"],
+
+  methods: {
+    async goToPage(room, name) {
+      console.log("name is " + name);
+      const user = useUser();
+      user.value = name;
+      await navigateTo(`/play?roomName=${btoa(room)}`);
+    },
+  },
 
   data() {
     return {

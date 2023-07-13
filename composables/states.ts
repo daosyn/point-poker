@@ -1,4 +1,4 @@
-export const useRoom = () => useState<[]>("room", () => []);
+export const useRoom = () => useState<string[]>("room", () => []);
 
 export const useMessageLog = () => useState<[]>("messageLog", () => []);
 
