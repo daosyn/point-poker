@@ -1,6 +1,6 @@
 <template>
   <nav class="dropdown">
-    <Dropdown title="Pick a room" :items="rooms" />
+    <Dropdown title="Join Existing Room" :items="rooms" />
   </nav>
 </template>
 <script>
@@ -24,8 +24,8 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+  bottom: 500%;
   width: 100%;
-  bottom: 400%;
   border: 2px solid #0c62fb;
   border-radius: 4px;
   background-color: antiquewhite;

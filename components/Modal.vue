@@ -1,10 +1,27 @@
 <script>
 import Navbar from "./Dropdown/Navbar.vue";
-import store from "./store.js";
+import io from "socket.io-client";
+
+//access the server
+const socket = io("http://localhost:3000");
+let currentRooms = [];
+
+//update the current rooms array in the current instance
+socket.on("receive-rooms", (room) => {
+  for (let i = 0; i < room.length; i++) {
+    currentRooms[i] = { title: room[i], link: "#" };
+  }
+});
+
+//update the new server with the rooms that are available
+socket.on("connect", () => {
+  socket.emit("roomJoined");
+});
+
 export default {
   data() {
     return {
-      testroom: store.getRoom(),
+      testroom: currentRooms,
     };
   },
   name: "Modal",
@@ -17,11 +34,8 @@ export default {
       const user = useUser();
       user.value = this.nameValue;
       await navigateTo(`/play?roomName=${btoa(this.roomValue)}`);
-
-      //capture room name and link
-      const room = { title: this.roomValue, nameInput: this.nameValue };
-      //store it in separate file
-      store.addRoom(room);
+      //trigger roomJoined event in socket.io.ts
+      socket.emit("roomJoined");
     },
   },
   components: {
@@ -46,11 +60,10 @@ export default {
             placeholder="Your room name.."
             v-model="roomValue"
           />
+          <div>
+            <Navbar :testroom="testroom"></Navbar>
+          </div>
         </slot>
-
-        <div>
-          <Navbar :testroom="testroom"></Navbar>
-        </div>
 
         <div class="modal-your-name">
           What is your name?

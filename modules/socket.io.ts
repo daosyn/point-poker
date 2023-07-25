@@ -15,6 +15,9 @@ export default (_: any, nuxt: any) => {
     // e.g.
     // { "example room": [{ user: "Brandon", estimate: 5 }, { user: "Matt", estimate: 3 }] }
 
+    //save rooms because I (Kuba) was having a hard time accessing the object above for rooms
+    let roomNames: any[] = [];
+
     // creating yet another object for messages...
     let messages = Object.create({});
 
@@ -39,11 +42,19 @@ export default (_: any, nuxt: any) => {
         }
         idMapping.set(socket.id, { user, roomName });
         emitToRoom(roomName);
+        //push new rooms to array that goes back to client
+        roomNames.push(roomName);
+        io.emit("receive-rooms", roomNames);
       });
 
       socket.on("send-message", (user, roomName, message, dotColor) => {
         messages[roomName].push({ user, message, dotColor });
         io.to(roomName).emit("update-message-log", messages[roomName]);
+      });
+
+      //event that triggers room updates in sockets
+      socket.on("roomJoined", () => {
+        io.emit("receive-rooms", roomNames);
       });
 
       socket.on("send-color-number", (roomName, colorNumber) => {

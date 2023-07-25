@@ -5,9 +5,7 @@
     </a>
     <div class="sub-menu" v-if="isOpen">
       <div v-for="(item, i) in items" :key="i" class="menu-item">
-        <a href="#" @click="goToPage(item.title, item.nameInput)">{{
-          item.title
-        }}</a>
+        <a href="#" @click="goToPage(item)">{{ item.title }}</a>
       </div>
     </div>
   </div>
@@ -19,11 +17,11 @@ export default {
   props: ["title", "items"],
 
   methods: {
-    async goToPage(room, name) {
-      console.log("name is " + name);
-      const user = useUser();
-      user.value = name;
-      await navigateTo(`/play?roomName=${btoa(room)}`);
+    //method that will connect the user to a room
+    //TO DO: figure out how to connect user to room either in here
+    //or back in the Modal
+    goToPage(item) {
+      console.log("going to " + item.title + " room!");
     },
   },
 
