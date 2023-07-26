@@ -154,8 +154,11 @@ const goNextRound = (roomName) => {
               class="tableCard"
             >
               <span class="userName"
-                ><label>{{ user }}</label></span
-              >
+                ><label v-if="user === room[0][0]" class="hostName">{{
+                  user
+                }}</label>
+                <label v-else>{{ user }}</label>
+              </span>
               <MiniCard
                 v-if="estimate"
                 :pointNumber="estimate"
@@ -453,5 +456,12 @@ ul {
     width: 100%;
     margin-top: 2%;
   }
+}
+
+.hostName {
+  text-align: center;
+  font-family: "Montserrat";
+  color: red;
+  font-weight: bold;
 }
 </style>
