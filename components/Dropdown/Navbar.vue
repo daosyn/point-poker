@@ -1,6 +1,10 @@
 <template>
   <nav class="dropdown">
-    <Dropdown title="Join Existing Room" :items="rooms" />
+    <Dropdown
+      @room-name="sendRoomUpToModal"
+      title="Join Existing Room"
+      :items="rooms"
+    />
   </nav>
 </template>
 <script>
@@ -15,6 +19,12 @@ export default {
     return {
       rooms: this.testroom,
     };
+  },
+  methods: {
+    sendRoomUpToModal(room_name) {
+      console.log("room name in NavBar is " + room_name);
+      this.$emit("room-name", room_name);
+    },
   },
 };
 </script>

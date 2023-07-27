@@ -43,7 +43,9 @@ export default (_: any, nuxt: any) => {
         idMapping.set(socket.id, { user, roomName });
         emitToRoom(roomName);
         //push new rooms to array that goes back to client
-        roomNames.push(roomName);
+        if (!roomNames.includes(roomName)) {
+          roomNames.push(roomName);
+        }
         io.emit("receive-rooms", roomNames);
       });
 
@@ -55,6 +57,11 @@ export default (_: any, nuxt: any) => {
       //event that triggers room updates in sockets
       socket.on("roomJoined", () => {
         io.emit("receive-rooms", roomNames);
+      });
+
+      //event that triggers room updates in sockets when a room is removed
+      socket.on("room_closed", (data) => {
+        roomNames = data;
       });
 
       socket.on("send-color-number", (roomName, colorNumber) => {
@@ -108,6 +115,8 @@ export default (_: any, nuxt: any) => {
         if (rooms[roomName].size === 0) {
           delete messages[roomName];
         }
+        //handle removing room from rooms array
+        io.emit("disconnected", roomName);
       });
     });
   });

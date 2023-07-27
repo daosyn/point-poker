@@ -20,8 +20,8 @@ export default {
     //method that will connect the user to a room
     //TO DO: figure out how to connect user to room either in here
     //or back in the Modal
-    goToPage(item) {
-      console.log("going to " + item.title + " room!");
+    async goToPage(item) {
+      this.$emit("room-name", item.title);
     },
   },
 

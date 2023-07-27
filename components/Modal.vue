@@ -9,13 +9,27 @@ let currentRooms = [];
 //update the current rooms array in the current instance
 socket.on("receive-rooms", (room) => {
   for (let i = 0; i < room.length; i++) {
-    currentRooms[i] = { title: room[i], link: "#" };
+    if (!currentRooms.includes(room[i])) {
+      currentRooms[i] = { title: room[i], link: "#" };
+    }
   }
 });
 
 //update the new server with the rooms that are available
 socket.on("connect", () => {
   socket.emit("roomJoined");
+});
+
+//removes the rooms from the currentRooms array when session is ended
+socket.on("disconnected", (room) => {
+  if (currentRooms.length === 1) {
+    currentRooms = [];
+  } else {
+    const index = currentRooms.indexOf(room);
+    currentRooms = currentRooms.splice(index, 1);
+  }
+  socket.emit("room_closed", currentRooms);
+  console.log("session ended " + currentRooms);
 });
 
 export default {
@@ -36,6 +50,12 @@ export default {
       await navigateTo(`/play?roomName=${btoa(this.roomValue)}`);
       //trigger roomJoined event in socket.io.ts
       socket.emit("roomJoined");
+    },
+    promptConnectionFromDropdown(room) {
+      const user = useUser();
+      user.value = this.nameValue;
+      console.log("room name in Modal is " + room);
+      navigateTo(`/play?roomName=${btoa(room)}`);
     },
   },
   components: {
@@ -61,7 +81,10 @@ export default {
             v-model="roomValue"
           />
           <div>
-            <Navbar :testroom="testroom"></Navbar>
+            <Navbar
+              @room-name="promptConnectionFromDropdown"
+              :testroom="testroom"
+            ></Navbar>
           </div>
         </slot>
 
