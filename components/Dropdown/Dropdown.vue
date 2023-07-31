@@ -36,7 +36,11 @@ export default {
 <style>
 nav .menu-item .sub-menu {
   position: absolute;
-  background-color: aqua;
+  background-color: antiquewhite;
+  border: solid 2px #0c62fb;
+  padding-left: 27%;
+  padding-right: 27%;
+  border-radius: 5%;
   top: calc(100% + 18px);
   left: 50%;
   transform: translateX(-50%);
