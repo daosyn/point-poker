@@ -1,12 +1,46 @@
 <script>
+import Navbar from "./Dropdown/Navbar.vue";
+import io from "socket.io-client";
+
+//access the server
+const socket = io("http://localhost:3000");
+let currentRooms = [];
+
+//update the current rooms array in the current instance
+socket.on("receive-rooms", (room) => {
+  for (let i = 0; i < room.length; i++) {
+    if (!currentRooms.includes(room[i])) {
+      currentRooms[i] = room[i];
+    }
+  }
+});
+
+//update the new server with the rooms that are available
+socket.on("connect", () => {
+  socket.emit("roomJoined");
+});
+
+//removes the rooms from the currentRooms array when session is ended
+socket.on("disconnected", (room) => {
+  if (currentRooms.length === 1) {
+    currentRooms = [];
+  } else {
+    console.log("room closed is: " + room);
+    const index = currentRooms.indexOf(room);
+    console.log("index of " + room + " is " + index);
+    currentRooms = currentRooms.splice(index, 1);
+  }
+  socket.emit("room_closed", currentRooms);
+});
+
 export default {
   data() {
     return {
-      roomValue: "",
-      nameValue: "",
+      testroom: currentRooms,
     };
   },
   name: "Modal",
+
   methods: {
     close() {
       this.$emit("close");
@@ -15,7 +49,18 @@ export default {
       const user = useUser();
       user.value = this.nameValue;
       await navigateTo(`/play?roomName=${btoa(this.roomValue)}`);
+      //trigger roomJoined event in socket.io.ts
+      socket.emit("roomJoined");
     },
+    promptConnectionFromDropdown(room) {
+      const user = useUser();
+      user.value = this.nameValue;
+      console.log("room name in Modal is " + room);
+      navigateTo(`/play?roomName=${btoa(room)}`);
+    },
+  },
+  components: {
+    Navbar,
   },
 };
 </script>
@@ -36,7 +81,14 @@ export default {
             placeholder="Your room name.."
             v-model="roomValue"
           />
+          <div>
+            <Navbar
+              @room-name="promptConnectionFromDropdown"
+              :testroom="testroom"
+            ></Navbar>
+          </div>
         </slot>
+
         <div class="modal-your-name">
           What is your name?
           <input
@@ -153,7 +205,7 @@ export default {
   flex-direction: column;
   align-items: center;
   row-gap: 50px;
-  bottom: 40%;
+  bottom: 50%;
   width: 100%;
 }
 

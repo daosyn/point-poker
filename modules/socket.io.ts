@@ -15,6 +15,9 @@ export default (_: any, nuxt: any) => {
     // e.g.
     // { "example room": [{ user: "Brandon", estimate: 5 }, { user: "Matt", estimate: 3 }] }
 
+    //save rooms because I (Kuba) was having a hard time accessing the object above for rooms
+    let roomNames: any[] = [];
+
     // creating yet another object for messages...
     let messages = Object.create({});
 
@@ -39,11 +42,26 @@ export default (_: any, nuxt: any) => {
         }
         idMapping.set(socket.id, { user, roomName });
         emitToRoom(roomName);
+        //push new rooms to array that goes back to client
+        if (!roomNames.includes(roomName)) {
+          roomNames.push(roomName);
+        }
+        io.emit("receive-rooms", roomNames);
       });
 
       socket.on("send-message", (user, roomName, message, dotColor) => {
         messages[roomName].push({ user, message, dotColor });
         io.to(roomName).emit("update-message-log", messages[roomName]);
+      });
+
+      //event that triggers room updates in sockets
+      socket.on("roomJoined", () => {
+        io.emit("receive-rooms", roomNames);
+      });
+
+      //event that triggers room updates in sockets when a room is removed
+      socket.on("room_closed", (data) => {
+        roomNames = data;
       });
 
       socket.on("send-color-number", (roomName, colorNumber) => {
@@ -97,6 +115,8 @@ export default (_: any, nuxt: any) => {
         if (rooms[roomName].size === 0) {
           delete messages[roomName];
         }
+        //handle removing room from rooms array
+        io.emit("disconnected", roomName);
       });
     });
   });
