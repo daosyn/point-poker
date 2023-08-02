@@ -5,7 +5,7 @@
     </a>
     <div class="sub-menu" v-if="isOpen">
       <div v-for="(item, i) in items" :key="i" class="menu-item">
-        <a href="#" @click="goToPage(item)">{{ item.title }}</a>
+        <a href="#" @click="goToPage(item)">{{ item }}</a>
       </div>
     </div>
   </div>
@@ -21,7 +21,7 @@ export default {
     //TO DO: figure out how to connect user to room either in here
     //or back in the Modal
     async goToPage(item) {
-      this.$emit("room-name", item.title);
+      this.$emit("room-name", item);
     },
   },
 

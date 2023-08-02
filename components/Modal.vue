@@ -10,7 +10,7 @@ let currentRooms = [];
 socket.on("receive-rooms", (room) => {
   for (let i = 0; i < room.length; i++) {
     if (!currentRooms.includes(room[i])) {
-      currentRooms[i] = { title: room[i], link: "#" };
+      currentRooms[i] = room[i];
     }
   }
 });
@@ -25,11 +25,12 @@ socket.on("disconnected", (room) => {
   if (currentRooms.length === 1) {
     currentRooms = [];
   } else {
+    console.log("room closed is: " + room);
     const index = currentRooms.indexOf(room);
+    console.log("index of " + room + " is " + index);
     currentRooms = currentRooms.splice(index, 1);
   }
   socket.emit("room_closed", currentRooms);
-  console.log("session ended " + currentRooms);
 });
 
 export default {
