@@ -26,7 +26,7 @@
 
     <!-- Starting the fibanacci sequence table -->
     <div class="rules">
-      <h2 class="rule-heading">CARD SIGNIFICANCE</h2>
+      <h2 class="rule-heading">Story Point Estimation Guidance</h2>
       <div class="rule-item">
         0 - No effort is required, but no business value is delivered
       </div>
