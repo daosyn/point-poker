@@ -3,7 +3,7 @@ import vuetify from "vite-plugin-vuetify";
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "Point Planning Poker",
+      title: "Planning Poker",
       htmlAttrs: {
         lang: "en",
       },

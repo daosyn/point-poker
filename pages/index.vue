@@ -2,47 +2,53 @@
 <template>
   <div class="holdingContainer">
     <p class="summary">
-      Planning poker is a system that aids businesses in collaboratively
-      estimating story points. Each member of the team will have cards laid out in
-      front of them in fibonacci sequence. Your solution owner will read out a
-      story and the acceptence criteria. Following that, each person will select a
-      card with a number to express difficulty to finish each story.
+      Agile delivery teams utilize this application for estimating user stories
+      during Sprint Planning ceremonies. Planning Poker (also called Scrum
+      Poker) helps agile teams estimate the time and effort needed to complete
+      each initiative on their product backlog. This gamified technique uses
+      virtual playing cards to estimate the number of story points for each
+      backlog story or task up for discussion. Planning poker brings together
+      stakeholders from across departments in the organization to reach a
+      consensus on the estimated effort needed for several backlog initiatives.
+      For an agile software organization, stakeholders can include a product
+      owner, developers, UX designers, QA testers, and product managers, among
+      others
     </p>
     <!-- Starting the connection options -->
     <div class="hostOrConnect">
-      Host or Connect to a Table?
+      Host or Join to a Room?
       <div>
         <button @click="showModal" class="hostButton">Host</button>
-        <button @click="showModal" class="connectButton">Connect</button>
+        <button @click="showModal" class="connectButton">Join</button>
       </div>
       <Modal v-show="isModalVisable" @close="closeModal" />
     </div>
 
     <!-- Starting the fibanacci sequence table -->
     <div class="rules">
-      <div>
-        <u style="font-size: 25px"><strong>CARD SIGNIFICANCE!</strong></u>
-        <div>
-          0 - No effort is required, but no business value is delivered
-        </div>
-        <div>
-          1 - Extra Small, developers feel they understand story, one day to complete
-        </div>
-        <div>
-          2 - Small, a little bit of thought required, hedging your bets if more difficult
-        </div>
-        <div>
-          3 - Average, shouldn't need research to do but may need extra steps
-        </div>
-        <div>
-          5 - Large, developers haven't done this very often or its complex work
-        </div>
-        <div>
-          8 - Extra Large, will require more than 1 developer to finish in 2 weeks
-        </div>
-        <div>
-          13 - Warning! Needs to be broken down over multiple sprints to finish
-        </div>
+      <h2 class="rule-heading">CARD SIGNIFICANCE</h2>
+      <div class="rule-item">
+        0 - No effort is required, but no business value is delivered
+      </div>
+      <div class="rule-item">
+        1 - Extra Small, developers feel they understand story, one day to
+        complete
+      </div>
+      <div class="rule-item">
+        2 - Small, a little bit of thought required, hedging your bets if more
+        difficult
+      </div>
+      <div class="rule-item">
+        3 - Average, shouldn't need research to do but may need extra steps
+      </div>
+      <div class="rule-item">
+        5 - Large, developers haven't done this very often or its complex work
+      </div>
+      <div class="rule-item">
+        8 - Extra Large, will require more than 1 developer to finish in 2 weeks
+      </div>
+      <div class="rule-item">
+        13 - Warning! Needs to be broken down over multiple sprints to finish
       </div>
     </div>
   </div>
@@ -53,7 +59,6 @@
 
 <!-- Start the script that runs the program -->
 <script>
-
 import slalom_Logo from "assets/images/Slalom_Logo.png";
 import slalom_Color_Bar from "assets/images/Slalom_Color_Bar.png";
 import Slalom_Lines_06 from "assets/images/Slalom_Lines_06.svg";
@@ -80,10 +85,9 @@ export default {
     },
     closeModal() {
       this.isModalVisable = false;
-    }
+    },
   },
 };
-
 </script>
 
 <!-- Starting the CSS and styling -->
@@ -193,8 +197,17 @@ export default {
   background-color: #0c62fb;
   justify-content: center;
   display: flex;
-  flex: 1;
+  flex-direction: column;
   padding: 10px;
+}
+
+.rule-heading {
+  font-size: 25px;
+  font-weight: bold;
+}
+
+.rule-item {
+  margin-bottom: 5px;
 }
 
 .leftDesign {

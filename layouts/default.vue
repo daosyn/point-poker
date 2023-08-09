@@ -15,7 +15,7 @@
         <!-- NCB: I want to use v-img because of all the nifty stuff it comes with but haven't yet figured out how to get it to load from assets -->
         <!-- <v-img src="~/assets/images/Slalom_Logo.png" alt="Slalom Logo"></v-img> -->
         <v-app-bar-title id="headerTitle" class="text-white">
-          Point Planning Poker
+          Planning Poker
         </v-app-bar-title>
         <v-app-bar-nav-icon></v-app-bar-nav-icon>
       </v-app-bar>

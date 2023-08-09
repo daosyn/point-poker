@@ -1,18 +1,12 @@
 <script setup>
 import { ref, onMounted, onUpdated } from "vue";
-import {
-  Chart,
-  BarController,
-  BarElement,
-  CategoryScale,
-  LinearScale,
-} from "chart.js";
+import { Chart, registerables } from "chart.js";
 
 // variables from shared state
 const room = useRoom();
 const user = useUser();
 const roomName = atob(useRoute().query.roomName);
-const messageLog = useMessageLog();
+// const messageLog = useMessageLog();
 const reveal = useReveal();
 const revealConfirmed = useRevealConfirmed();
 const selectedCard = useSelectedCard();
@@ -23,10 +17,20 @@ const chatterColor = ["#0C62FB", "#1BE1F2", "#FF4D5F", "#C7B9FF", "#DEFF4D"];
 
 // each card has a number and a flag to denote if you should see the number or the back of the card
 const cards = ref([]);
+const messageLog = ref([
+  { user: "User1", message: "I am User1", dotColor: 1 },
+  { user: "User2", message: "hello, I want to join the room", dotColor: 2 },
+  { user: "User3", message: "Hi, please reveal", dotColor: 5 },
+  { user: "User4", message: "This is User4 from Chicago", dotColor: 4 },
+  { user: "User5", message: "I am in the room", dotColor: 3 },
+]);
 const message = ref("");
 
 // TODO: consider configuring
 const values = ["1", "2", "3", "5", "8"];
+
+let avgVoteCount = "";
+let uniqueVotes = [];
 
 onMounted(() => {
   // connect user to room
@@ -44,8 +48,56 @@ onMounted(() => {
 onUpdated(() => {
   if (revealConfirmed.value) {
     let delayed;
-    Chart.register(BarController, BarElement, CategoryScale, LinearScale);
-    const results = values.flatMap((value) => {
+    let totalVotecount = 0;
+    let totalVoters = room.value.length;
+    const rawEstimates = [];
+    const uniqueEstimates = [];
+    room.value.map((el) => {
+      const user = [];
+      let estimated = null;
+      user.push(el[0]);
+      estimated = el[1];
+      rawEstimates.push({ user, estimated });
+
+      totalVotecount = totalVotecount + parseInt(el[1]);
+    });
+
+    rawEstimates.map((eln) => {
+      if (uniqueEstimates.length) {
+        uniqueEstimates.map((el, i) => {
+          let user = [];
+          let estimated = null;
+          if (eln.estimated === el.estimated) {
+            user = eln.user.concat(el.user);
+            estimated = eln.estimated;
+            const data = { user, estimated };
+            uniqueEstimates[i] = data;
+            return;
+          } else {
+            uniqueEstimates.push(eln);
+            return;
+          }
+        });
+      } else {
+        uniqueEstimates.push(eln);
+      }
+    });
+
+    uniqueEstimates.reverse();
+    const key = "estimated";
+
+    uniqueVotes = [
+      ...new Map(uniqueEstimates.map((item) => [item[key], item])).values(),
+    ];
+
+    if (totalVotecount && totalVoters) {
+      avgVoteCount = parseInt(totalVotecount) / parseInt(totalVoters);
+      avgVoteCount = avgVoteCount.toFixed(1);
+    }
+    document.getElementById("avg-vote").innerHTML = avgVoteCount;
+
+    Chart.register(...registerables);
+    var results = values.flatMap((value) => {
       let count = 0;
       room.value.forEach((user) => {
         // user[1] is the user's estimate
@@ -55,21 +107,19 @@ onUpdated(() => {
       });
       return count;
     });
+
     new Chart(document.getElementById("resultsChart"), {
       type: "bar",
       data: {
-        labels: values,
+        labels: uniqueVotes.map((arr) => arr.user.length),
         datasets: [
           {
-            label: "# of Votes",
-            data: results,
-            borderWidth: 1,
-            backgroundColor: "#0C62FB",
-            animation: {
-              y: {
-                duration: 1000,
-              },
-            },
+            label: "# of votes",
+            data: uniqueVotes.map((arr) => arr.estimated),
+            backgroundColor: chatterColor,
+            barThickness: 125,
+            maxBarThickness: 150,
+            hoverOffset: 5,
           },
         ],
       },
@@ -79,6 +129,16 @@ onUpdated(() => {
         scales: {
           y: {
             beginAtZero: true,
+            title: {
+              display: true,
+              text: "Estimate",
+            },
+          },
+          x: {
+            title: {
+              display: true,
+              text: "Number Of Votes for Individual Estimate",
+            },
           },
         },
         ticks: {
@@ -92,6 +152,37 @@ onUpdated(() => {
       chartStatus.destroy();
     }
   }
+
+  new Chart(document.getElementById("pieChart"), {
+    type: "polarArea",
+    data: {
+      labels: room.value.map((arr) => arr[0]),
+      datasets: [
+        {
+          labels: room.value.map((arr) => arr[0]),
+          data: room.value.map((arr) => parseInt(arr[1])),
+          backgroundColor: chatterColor,
+          hoverOffset: 5,
+        },
+      ],
+    },
+    options: {
+      maintainAspectRatio: true,
+      apectRatio: 1,
+      scales: {
+        y: {
+          beginAtZero: true,
+        },
+        x: {
+          beginAtZero: true,
+        },
+      },
+      ticks: {
+        stepSize: 1,
+        beginAtZero: true,
+      },
+    },
+  });
 });
 
 // A computed array to change the 'cardSideUp' flag value for the cards the user *doesn't* pick
@@ -157,8 +248,8 @@ const goNextRound = (roomName) => {
                 ><label v-if="user === room[0][0]" class="hostName">{{
                   user
                 }}</label>
-                <label v-else>{{ user }}</label>
-              </span>
+                <label v-else>{{ user }}</label></span
+              >
               <MiniCard
                 v-if="estimate"
                 :pointNumber="estimate"
@@ -202,7 +293,15 @@ const goNextRound = (roomName) => {
       </div>
     </div>
   </div>
-  <div v-if="revealConfirmed" class="col-10" id="revealConfirmed">
+  <div v-if="revealConfirmed" class="col-12" id="revealConfirmed">
+    <div class="canvas">
+      <canvas id="pieChart"></canvas>
+      <div class="vote-avg-container">
+        <div class="vote-avg" v-if="revealConfirmed">
+          Average of Total Votes : &nbsp; <span id="avg-vote"></span>
+        </div>
+      </div>
+    </div>
     <div id="resultsSection">
       <div id="pokerTable">
         <div class="row justify-content-center">
@@ -223,7 +322,7 @@ const goNextRound = (roomName) => {
                 class="tableCard"
               >
                 <span class="userName"
-                  ><label>{{ user }}</label></span
+                  ><label>{{ user }} </label></span
                 >
                 <MiniCard
                   v-if="estimate"
@@ -259,7 +358,7 @@ const goNextRound = (roomName) => {
               :dot-color="chatterColor[dotColor]"
               size="x-small"
             >
-              <div class="mb-4">
+              <div class="mb-1">
                 <div class="font-weight-normal">
                   <strong>{{ user }}</strong>
                 </div>
@@ -280,6 +379,39 @@ const goNextRound = (roomName) => {
 
 <style scoped>
 /* misc styles */
+.canvas {
+  width: 50%;
+  height: 50%;
+  display: block;
+  align-items: center;
+  justify-content: center;
+}
+
+.vote-avg-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.vote-avg {
+  font-size: 18px;
+  color: #6c6a6a;
+  width: 95%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  border: 2px solid #2e60b87d;
+  margin-top: 40px;
+}
+
+.vote-avg > span {
+  font-weight: 700;
+  font-family: "Montserrat";
+  background: #d3d3d373;
+  padding: 2px 7px 1px 7px;
+  border-radius: 10px;
+}
 
 h2 {
   font-family: Montserrat;
@@ -428,6 +560,10 @@ ul {
 
 #chartContainer {
   height: 50%;
+}
+
+#pieContainer {
+  height: 10%;
 }
 
 /* message input box styles */
