@@ -218,9 +218,13 @@ const handleSelectedCard = (cardNo) => {
 const goNextRound = (roomName) => {
   resetState(roomName);
 };
+function shareLink () {
+  navigator.clipboard.writeText(window.location.href);
+};
 </script>
 
 <template>
+  <button @click="shareLink()" class="shareLinkButton">Share Link</button>
   <div class="row justify-content-center" id="pageTop">
     <Story :room="roomName" />
   </div>
@@ -281,15 +285,15 @@ const goNextRound = (roomName) => {
 
     <div class="row">
       <div id="messageInput">
-        <v-input title="Message Input">
-          <v-text-field
+        <VInput title="Message Input">
+          <VTextField
             id="messageInputField"
             v-model="message"
             label="Leave a Message"
             @keyup.enter="handleSendMessage"
             size="50"
-          ></v-text-field>
-        </v-input>
+          ></VTextField>
+        </VInput>
       </div>
     </div>
   </div>

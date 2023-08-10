@@ -62,7 +62,7 @@ export default {
   components: {
     Navbar,
   },
-};
+}
 </script>
 
 <template>
@@ -75,6 +75,9 @@ export default {
       <section class="modal-body">
         <slot name="body">
           What is the room name?
+<<<<<<< HEAD
+          <input type="text" id="roomTitle" placeholder="Your room name.." v-model="roomValue" />
+=======
           <input
             type="text"
             id="roomTitle"
@@ -87,21 +90,17 @@ export default {
               :testroom="testroom"
             ></Navbar>
           </div>
+>>>>>>> main
         </slot>
 
         <div class="modal-your-name">
           What is your name?
-          <input
-            type="text"
-            id="userName"
-            placeholder="Your name.."
-            v-model="nameValue"
-          />
+          <input type="text" id="userName" placeholder="Your name.." v-model="nameValue" onkeydown="if(event.keyCode == 13)document.getElementById('buttonNext').click()"/>
         </div>
       </section>
       <footer class="modal-footer">
         <button type="button" class="btn-leave" @click="close">Leave</button>
-        <button type="button" class="btn-next" @click="promptConnection">
+        <button type="button" class="btn-next" id="buttonNext" @click="promptConnection">
           Next
         </button>
       </footer>
